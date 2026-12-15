@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vor-Ort-Termin Haus Becker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich, wie ein gut geführtes Ingenieurbüro; klare Anweisungen, keine Spielerei
+   IDEA: das Klemmbrett des Energieberaters beim Vor-Ort-Termin – Aufmaßbogen, Unterlagen, Rechenblatt
+   PICTURE: das 3D-Haus der Beckers mit nummerierten Messpunkten, daneben das Klemmbrett
+   COLOUR and TYPE: Stein #e7e4df, Schwarz, Ziegelrot #c8371e, weiße Blätter; Nacht #171513; Schibsted Grotesk
+   LAYOUT: links große 3D-Szene, rechts Klemmbrett mit Reitern; unter 900px gestapelt */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--paper:light-dark(#ffffff,#221f1c);--ink:light-dark(#141414,#efebe6);
+--mute:light-dark(#5d5852,#a9a29a);--line:light-dark(#d3cec7,#3a3530);--brick:light-dark(#c8371e,#e4573c);
+--ok:light-dark(#1f7a3f,#5cc27f);--okbg:light-dark(#e6f3ea,#17301f);--warnbg:light-dark(#fbe9e5,#3a1f19);--soft:light-dark(#f3f1ed,#2a2622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:14px max(2vw,14px);border-bottom:1px solid var(--line)}
+h1{font-size:clamp(22px,2.6vw,32px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 0}
+.steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.steps li{font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:99px;color:var(--mute);background:var(--paper)}
+.steps li.on{border-color:var(--ink);color:var(--ink);font-weight:700}
+.steps li.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(340px,1fr);height:calc(100vh - 78px);min-height:560px}
+.vp{position:relative;overflow:hidden;background:#cfdde6}
+.vp canvas{display:block;width:100%;height:100%;touch-action:none}
+.hs{position:absolute;left:0;top:0;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:99px;border:0;background:#141414;color:#fff;font:500 14px/1.2 inherit;cursor:pointer;white-space:nowrap;box-shadow:0 2px 10px #0004;min-height:36px;will-change:transform}
+.hs b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#c8371e;font-size:13px}
+.hs.lock{background:#141414aa;color:#ffffffaa}.hs.lock b{background:#777}
+.hs.done b{background:#1f7a3f}
+.hs:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.tools{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:#141414;color:#fff;border:0}
+.legend{position:absolute;right:12px;bottom:12px;background:#0d0b22cc;color:#fff;padding:8px 12px;border-radius:8px;font-size:13px;display:none}
+.legend i{display:block;width:160px;height:10px;border-radius:3px;margin:4px 0;background:linear-gradient(90deg,#1b1464,#4b2a8c,#b8326e,#f06a1d,#ffd23f,#fff6c8)}
+.legend span{display:flex;justify-content:space-between}
+.nogl{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#141414}
+aside{display:flex;flex-direction:column;background:var(--paper);border-left:1px solid var(--line);overflow:hidden}
+.tabs{display:flex;gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{border:0;background:none;color:var(--mute);padding:10px 12px;border-radius:8px 8px 0 0;min-height:44px;font-weight:500}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--brick)}
+#panel{padding:18px 20px 40px;overflow-y:auto;flex:1}
+h2{font-size:22px;line-height:1.15;margin:0 0 6px}
+h3{font-size:17px;margin:20px 0 6px}
+p{margin:0 0 10px}
+.muted{color:var(--mute);font-size:14px}
+button{font:inherit;font-size:15px;cursor:pointer;border-radius:8px;padding:9px 14px;min-height:44px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+button.pri{background:var(--brick);border-color:var(--brick);color:#fff;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.back{border:0;padding:6px 0;min-height:36px;color:var(--mute);background:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+label.f{display:grid;grid-template-columns:minmax(0,1fr) 120px 3.2em;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+input,select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.st-list{display:grid;gap:8px;margin-top:12px}
+.st-list button{display:flex;gap:12px;align-items:center;text-align:left}
+.st-list b{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font-size:14px}
+.st-list .lock b{background:var(--mute)}.st-list .done b{background:var(--ok)}
+.chat{display:grid;gap:10px;margin:14px 0}
+.msg{padding:10px 12px;border-radius:10px;background:var(--soft);max-width:92%}
+.msg.me{justify-self:end;background:var(--ink);color:var(--bg)}
+.msg small{display:block;font-weight:700;font-size:13px;margin-bottom:2px}
+.fb{padding:10px 12px;border-radius:8px;margin:10px 0;font-size:15px}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--warnbg);color:var(--brick)}
+.fb.ok,.fb.no{color:var(--ink)}.fb.ok{border-left:4px solid var(--ok)}.fb.no{border-left:4px solid var(--brick)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.doc{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0;background:var(--soft)}
+.doc.typed{font-family:"Courier New",monospace;font-size:14px}
+.svgbox{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;margin:10px 0;overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto;min-width:420px}
+.task{border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.task.solved{border-color:var(--ok)}
+.task h3{margin:0 0 6px;display:flex;justify-content:space-between;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.task.solved .badge{background:var(--okbg);color:var(--ok)}
+.calc{font-family:"Courier New",monospace;font-size:14px;white-space:pre-wrap;background:var(--soft);padding:10px;border-radius:6px;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.chk{display:flex;gap:10px;align-items:center;margin:6px 0;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;flex:none}
+a{color:var(--brick)}
+.nav{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--paper)}
+.nav .cur{flex:1;text-align:center;font-size:14px;line-height:1.25;font-weight:700}
+.nav .cur small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.nav button{min-width:48px}
+.fade{position:absolute;inset:0;background:#141414;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.hs.pt{background:#fff;color:#141414;border:2px solid #141414}.hs.pt b{background:#141414;color:#fff}
+.where{position:absolute;left:12px;top:12px;background:#141414d9;color:#fff;padding:6px 12px;border-radius:99px;font-size:14px;display:none;z-index:2}
+.foot{margin-top:24px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto;min-height:0}.vp{position:sticky;top:0;z-index:3;height:42vh;min-height:250px}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}.tabs{position:sticky;top:max(42vh,250px);z-index:2;background:var(--paper)}#panel{overflow:visible;scroll-margin-top:calc(max(42vh,250px) + 54px)}[id^=a-]{scroll-margin-top:calc(max(42vh,250px) + 62px)}.nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding-bottom:max(8px,env(safe-area-inset-bottom));box-shadow:0 -4px 14px #0002}body{padding-bottom:76px}.tools{left:8px;bottom:8px;gap:6px}.tools button{min-height:40px;padding:6px 10px;font-size:14px}.legend{top:8px;bottom:auto;right:8px;font-size:12px}.legend i{width:110px}header{padding:10px 14px}.steps li{font-size:12px;padding:3px 8px}}
+@media(max-width:600px){label.f{grid-template-columns:minmax(0,1fr) 96px 2.6em}.hs span{display:none}.hs{padding:5px}.hs.pt span{display:inline;font-size:13px}.hs.pt{padding:4px 10px 4px 4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media print{header,.vp,.tabs,.nav,.noprint{display:none!important}main{display:block;height:auto}aside{border:0}#panel{overflow:visible;padding:0}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Vor-Ort-Termin: Haus Becker in Marl</h1>
+    <p class="sub">Bestandsaufnahme und Energieberatung, Einfamilienhaus Baujahr 1962 (fiktiver Übungsfall)</p>
+  </div>
+  <ol class="steps" id="steps"></ol>
+</header>
+<main>
+  <div class="vp" id="vp">
+    <div class="tools noprint">
+      <button id="btnThermo" type="button" disabled>Wärmebildkamera</button>
+      <button id="btnRoom" type="button" hidden>Raumübersicht</button>
+      <button id="btnHome" type="button">Gesamtansicht</button>
+    </div>
+    <div class="where" id="where"></div><div class="fade" id="fade"></div>
+    <div class="legend" id="legend">Wärmebild, außen 2 °C<i></i><span><small>kalt</small><small>warm</small></span></div>
+  </div>
+  <aside>
+    <div class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="station" aria-selected="true">Station</button>
+      <button role="tab" data-tab="aufmass" aria-selected="false">Aufmaßbogen</button>
+      <button role="tab" data-tab="docs" aria-selected="false">Unterlagen</button>
+      <button role="tab" data-tab="prot" aria-selected="false">Protokoll</button>
+    </div>
+    <div id="panel" role="tabpanel"></div>
+    <nav class="nav noprint" id="nav" aria-label="Stationen"></nav>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ================= Fachdaten (alle Sollwerte werden hier berechnet) ================= */
+const LAM={ip:0.70,zg:0.50,ap:0.87,est:1.40,hf:0.050,sb:2.30,kp:0.87,mw35:0.035,mw32:0.032};
+const RW=0.13+0.015/LAM.ip+0.30/LAM.zg+0.020/LAM.ap+0.04;            // Außenwand R_T Bestand
+const RK=0.17+0.04/LAM.est+0.02/LAM.hf+0.16/LAM.sb+0.01/LAM.kp+0.17;  // Kellerdecke R_T Bestand
+const GAS=[[2022,25900],[2023,23600],[2024,24800]], WFL=118.0;
+const GASM=GAS.reduce((a,b)=>a+b[1],0)/GAS.length, KENN=GASM/WFL;
+const LH=2.115;
+const fmt=(x,s=4)=>{if(!isFinite(x))return '–';const d=Math.max(0,s-1-Math.floor(Math.log10(Math.abs(x))));return x.toFixed(Math.min(d,6)).replace('.',',')};
+const num=v=>{const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isFinite(x)?x:NaN};
+const FS='../../berechnungen/formelsammlung/';
+
+/* ================= Zustand ================= */
+const KEY='becker-vorort-v1';
+const blank=()=>({asked:[],vg:false,am:{},wb:[],wbok:false,tasks:{},talk:[],name:'',therm:false});
+let S=blank();
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ================= Vorgespräch ================= */
+const QS=[
+ {k:'verbrauch',q:'Wie hoch war der Energieverbrauch in den letzten Jahren?',who:'Jürgen',a:'Ankes Mutter hat alles abgeheftet. Hier sind die Gasabrechnungen der letzten drei Jahre.',doc:'gas'},
+ {k:'unterlagen',q:'Gibt es Bauunterlagen zum Haus?',who:'Anke',a:'Ja, im Ordner liegen die Baubeschreibung vom Bauantrag 1962 und eine Wohnflächenberechnung.',doc:'bau'},
+ {k:'nutzung',q:'Wie wird das Haus genutzt, auch der Keller?',who:'Anke',a:'Wir ziehen zu dritt ein, beide berufstätig. Der Keller ist nur Lager und Waschkeller und wird nicht beheizt.'},
+ {k:'saniert',q:'Wurde am Haus schon etwas saniert?',who:'Jürgen',a:'1994 kamen neue Fenster mit Isolierglas rein, 2001 wurde das Dach neu eingedeckt, mit etwas Dämmung zwischen den Sparren. Fassade und Keller sind noch original.'},
+ {k:'ziele',q:'Was ist Ihnen bei der Sanierung wichtig?',who:'Jürgen',a:'Die Heizkosten sollen deutlich runter, und wenn es geht, wollen wir Förderung mitnehmen. Wir haben ungefähr ein Jahr, bis wir einziehen.'},
+ {k:'farbe',q:'Welche Farbe soll die Fassade später bekommen?',who:'Anke',a:'Oh, darüber haben wir noch gar nicht nachgedacht. Ist das jetzt wichtig?',note:'Für die Bestandsaufnahme spielt das keine Rolle. Konzentriere dich auf Informationen, die du für die Bewertung brauchst.'}
+];
+const REQ=['verbrauch','unterlagen','nutzung'];
+
+/* ================= Aufmaß ================= */
+const AM=[
+ {k:'w_ges',st:'fassade',l:'Wanddicke gesamt (Laibung)',u:'cm',v:33.5,tol:0.3},
+ {k:'w_auf',st:'fassade',l:'Wandaufbau',u:'',sel:['einschalig','zweischalig mit Luftschicht','zweischalig mit Kerndämmung'],v:'einschalig'},
+ {k:'w_mat',st:'fassade',l:'Material Mauerwerk',u:'',sel:['Vollziegel','Hochlochziegel','Kalksandstein','Porenbeton'],v:'Hochlochziegel'},
+ {k:'w_zg',st:'fassade',l:'Dicke Mauerwerk (abgeleitet)',u:'cm',v:30,tol:0.3},
+ {k:'k_h',st:'keller',l:'Lichte Raumhöhe Keller',u:'m',v:LH,tol:0.006},
+ {k:'k_d',st:'keller',l:'Deckendicke gesamt (ohne Belag)',u:'cm',v:23,tol:0.5},
+ {k:'k_b',st:'keller',l:'Dicke Stahlbetonplatte (abgeleitet)',u:'cm',v:16,tol:0.5},
+ {k:'h_bj',st:'heizung',l:'Baujahr Kessel',u:'',v:1993,tol:0},
+ {k:'h_kw',st:'heizung',l:'Nennwärmeleistung',u:'kW',v:28,tol:0.05},
+ {k:'h_art',st:'heizung',l:'Bauart',u:'',sel:['Konstanttemperaturkessel','Niedertemperaturkessel','Brennwertkessel'],v:'Niedertemperaturkessel'}
+];
+const WB=[['rk','Rollladenkästen über den Fenstern',1],['hn','Heizkörpernischen unter den Fenstern',1],['so','Sockelbereich (Auflager der Kellerdecke)',1],['da','Dachfläche',0],['sc','Schornsteinkopf',0]];
+const amOk=st=>AM.filter(f=>f.st===st).every(f=>S.am[f.k]&&S.am[f.k].ok);
+const aufmassDone=()=>amOk('fassade')&&amOk('keller')&&amOk('heizung')&&S.wbok;
+
+/* ================= Rechenaufgaben ================= */
+const T=[
+ {id:'A1',t:'U-Wert der Außenwand (Bestand)',q:'Berechne den Wärmedurchgangskoeffizienten der bestehenden Außenwand. Nutze die Mauerwerksdicke aus deinem Aufmaß, die Putzdicken aus der Baubeschreibung und die Anlagen.',u:'W/(m²K)',v:1/RW,tol:0.02,
+  errs:[[1/(RW-0.17),'Hast du die Wärmeübergangswiderstände R_si und R_se berücksichtigt?'],[RW,'Das ist der Wärmedurchgangswiderstand R_T. Gesucht ist U = 1 / R_T.'],[1/(0.17+0.015/0.70+0.30/0.99+0.02/0.87),'Prüfe die Wärmeleitfähigkeit des Mauerwerks: Laut deiner Probebohrung ist es Hochlochziegel.']],
+  h:['U ist der Kehrwert des Wärmedurchgangswiderstands R_T. R_T setzt sich aus den Übergangswiderständen und den Widerständen aller Schichten zusammen.','R_T = R_si + Σ (d_i / λ_i) + R_se\nU = 1 / R_T\nAchtung: d in Metern einsetzen.'],
+  sol:()=>`R_si = 0,13 m²K/W\nR_Innenputz = 0,015 m / 0,70 W/(mK) = ${fmt(0.015/0.7)} m²K/W\nR_Ziegel = 0,30 / 0,50 = ${fmt(0.6)} m²K/W\nR_Außenputz = 0,020 / 0,87 = ${fmt(0.02/0.87)} m²K/W\nR_se = 0,04 m²K/W\nR_T = ${fmt(RW)} m²K/W\nU = 1 / ${fmt(RW)} = ${fmt(1/RW)} W/(m²K)`},
+ {id:'A2',t:'Außenwand mit WDVS 14 cm',q:'Ein Handwerker hat den Beckers ein WDVS mit 14 cm Mineralwolle WLS 035 angeboten. Berechne den U-Wert nach der Sanierung (alter Außenputz bleibt) und prüfe die Anforderungen.',u:'W/(m²K)',v:1/(RW+0.14/0.035),tol:0.02,
+  errs:[[1/(RW-0.17+0.14/0.035),'Hast du R_si und R_se berücksichtigt?'],[RW+4,'Das ist R_T. Gesucht ist U.'],[1/(RW+0.14/0.032),'Hier ist WLS 035 angeboten, also λ = 0,035 W/(mK).']],
+  ex:[{k:'g',q:'Anforderung des GModG bei Änderung im Bestand erfüllt?',o:['ja','nein'],v:'ja'},{k:'b',q:'Technische Mindestanforderung der BEG EM erfüllt?',o:['ja','nein'],v:'nein'}],
+  h:['Du kannst R_T der Bestandswand aus A1 weiterverwenden und den Widerstand der Dämmschicht addieren. Die Anforderungswerte stehen in der Anlage.','R_T,neu = R_T,Bestand + d_D / λ_D\nU = 1 / R_T,neu'],
+  sol:()=>`R_Dämmung = 0,14 / 0,035 = ${fmt(4)} m²K/W\nR_T,neu = ${fmt(RW)} + ${fmt(4)} = ${fmt(RW+4)} m²K/W\nU = 1 / ${fmt(RW+4)} = ${fmt(1/(RW+4))} W/(m²K)\nGModG: U ≤ 0,24 erfüllt\nBEG EM: U ≤ 0,20 nicht erfüllt`},
+ {id:'A3',t:'Mindestdämmdicke für die Förderung',q:'Welche Dämmdicke (WLS 035) ist mindestens nötig, damit die Außenwand die BEG-Anforderung erfüllt? Wähle danach die passende Dicke aus dem Lieferprogramm.',u:'cm',v:(1/0.20-RW)*0.035*100,tol:0.012,
+  errs:[[(1/0.24-RW)*0.035*100,'Das ist die Dicke für die GModG-Anforderung. Gefragt ist die Förderung.'],[(1/0.20-RW)*0.035,'Prüfe die Einheit: Das Ergebnis ist in Metern, gefragt sind Zentimeter.'],[(1/0.20-(RW-0.17))*0.035*100,'Hast du R_si und R_se berücksichtigt?']],
+  ex:[{k:'d',q:'Lieferprogramm des Herstellers (cm): welche Dicke bestellst du?',o:['12','14','16','18','20'],v:'16'}],
+  h:['Stelle U = 1 / R_T nach der Dämmdicke um. Der benötigte Gesamtwiderstand ergibt sich aus dem Grenzwert.','R_T,erf = 1 / U_max\nd_D = (R_T,erf − R_T,Bestand) × λ_D'],
+  sol:()=>`R_T,erf = 1 / 0,20 = ${fmt(5)} m²K/W\nd_D = (${fmt(5)} − ${fmt(RW)}) × 0,035 = ${fmt((5-RW)*0.035)} m\nd_D = ${fmt((5-RW)*3.5)} cm\nNächste lieferbare Dicke: 16 cm`},
+ {id:'A4',t:'U-Wert der Kellerdecke (Bestand)',q:'Berechne den U-Wert der Kellerdecke. Den Schichtaufbau findest du in der Baubeschreibung, die Betondicke in deinem Aufmaß. Denke daran, wie der Keller genutzt wird.',u:'W/(m²K)',v:1/RK,tol:0.02,
+  errs:[[1/(RK-0.34+0.17),'Der Keller ist unbeheizt und der Wärmestrom geht nach unten. Prüfe R_si und R_se in der Anlage.'],[1/(RK-0.4),'Du hast eine Schicht vergessen. Prüfe den Fußbodenaufbau in der Baubeschreibung.'],[RK,'Das ist R_T. Gesucht ist U.'],[1/(RK-0.34),'Hast du die Wärmeübergangswiderstände berücksichtigt?']],
+  h:['Gleiches Vorgehen wie bei der Wand, aber mit allen fünf Schichten. Die Übergangswiderstände sind für Decken gegen unbeheizten Keller andere als für Wände.','R_T = R_si + Σ (d_i / λ_i) + R_se\nDecke gegen unbeheizten Keller: R_si = 0,17 und R_se = 0,17 m²K/W'],
+  sol:()=>`R_si = 0,17 m²K/W\nR_Estrich = 0,04 / 1,40 = ${fmt(0.04/1.4)} m²K/W\nR_Holzfaser = 0,02 / 0,050 = ${fmt(0.4)} m²K/W\nR_Stahlbeton = 0,16 / 2,30 = ${fmt(0.16/2.3)} m²K/W\nR_Putz = 0,01 / 0,87 = ${fmt(0.01/0.87)} m²K/W\nR_se = 0,17 m²K/W\nR_T = ${fmt(RK)} m²K/W\nU = 1 / ${fmt(RK)} = ${fmt(1/RK)} W/(m²K)`},
+ {id:'A5',t:'Kellerdecke mit 10 cm Dämmung',q:'Der Handwerker schlägt vor, 10 cm Dämmplatten WLS 035 unter die Kellerdecke zu kleben. Berechne den U-Wert und prüfe die Anforderungen.',u:'W/(m²K)',v:1/(RK+0.1/0.035),tol:0.02,
+  errs:[[RK+0.1/0.035,'Das ist R_T. Gesucht ist U.'],[1/(RK-0.17+0.1/0.035),'Prüfe R_si und R_se für die Kellerdecke.']],
+  ex:[{k:'g',q:'Anforderung des GModG bei Änderung im Bestand erfüllt?',o:['ja','nein'],v:'ja'},{k:'b',q:'Technische Mindestanforderung der BEG EM erfüllt?',o:['ja','nein'],v:'nein'}],
+  h:['Wie bei A2: Widerstand der Dämmschicht zum Bestand addieren.','R_T,neu = R_T,Bestand + d_D / λ_D'],
+  sol:()=>`R_Dämmung = 0,10 / 0,035 = ${fmt(0.1/0.035)} m²K/W\nR_T,neu = ${fmt(RK)} + ${fmt(0.1/0.035)} = ${fmt(RK+0.1/0.035)} m²K/W\nU = ${fmt(1/(RK+0.1/0.035))} W/(m²K)\nGModG: U ≤ 0,30 erfüllt\nBEG EM: U ≤ 0,25 nicht erfüllt`},
+ {id:'A6',t:'Energiekennwert und Effizienzklasse',q:'Ermittle aus den Gasabrechnungen den mittleren Jahresverbrauch und daraus einen überschlägigen Endenergiekennwert bezogen auf die Wohnfläche. Ordne ihn einer Effizienzklasse zu.',u:'kWh/(m²a)',v:KENN,tol:0.0006,etol:0.0008,
+  errs:[[25900/WFL,'Du hast nur ein Jahr verwendet. Bilde den Mittelwert aller drei Jahre.'],[23600/WFL,'Du hast nur ein Jahr verwendet. Bilde den Mittelwert aller drei Jahre.'],[24800/WFL,'Du hast nur ein Jahr verwendet. Bilde den Mittelwert aller drei Jahre.'],[GASM,'Das ist der mittlere Jahresverbrauch. Bezieh ihn noch auf die Wohnfläche.']],
+  ex:[{k:'c',q:'Effizienzklasse:',o:['C','D','E','F','G','H'],v:'G'}],
+  h:['Erst den Mittelwert der drei Abrechnungen bilden, dann durch die Wohnfläche teilen. Die Klassengrenzen stehen in der Anlage.','e = (Q_2022 + Q_2023 + Q_2024) / 3 / A_Wohn'],
+  sol:()=>`Q_mittel = (25.900 + 23.600 + 24.800) / 3 = ${fmt(GASM,6)} kWh/a\ne = ${fmt(GASM,6)} / 118,0 = ${fmt(KENN)} kWh/(m²a)\n200 ≤ e < 250: Klasse G`}
+];
+const tasksDone=()=>T.every(t=>S.tasks[t.id]&&S.tasks[t.id].ok);
+
+/* ================= Beratungsgespräch ================= */
+const TALK=[
+ {who:'Anke',q:'Mal ehrlich: Wie schlimm steht es um unser Haus?',o:[
+  {t:'Rund 210 kWh pro m² und Jahr, das ist Effizienzklasse G. Da steckt viel Einsparpotenzial drin.',ok:1,re:'Puh, G. Dann lohnt es sich ja wirklich, etwas zu machen.',fb:'Richtig: Mit Zahl und Einordnung kann die Familie die Lage einschätzen.'},
+  {t:'Für ein Haus von 1962 ist das ganz normal, da muss man nichts machen.',ok:0,re:'Na, dann sparen wir uns das Geld.',fb:'Typisch heißt nicht gut: Klasse G bedeutet hohen Verbrauch und hohe Kosten. Das Ziel der Familie war, Heizkosten zu senken.'},
+  {t:'Das Haus liegt in Klasse D, also im Mittelfeld.',ok:0,re:'Mittelfeld klingt doch ganz okay.',fb:'Der Kennwert liegt bei rund 210 kWh/(m²a), das ist Klasse G. Prüfe A6.'}]},
+ {who:'Jürgen',q:'Ein Handwerker hat uns 14 cm Fassadendämmung angeboten. Passt das?',o:[
+  {t:'Ja, 14 cm erfüllen alle Anforderungen, auch die für die Förderung.',ok:0,re:'Prima, dann unterschreiben wir.',fb:'Mit 14 cm WLS 035 liegt U bei etwa 0,21. Das reicht fürs GModG, aber nicht für die BEG-Förderung (0,20). Die Familie verliert so die Förderung.'},
+  {t:'Gesetzlich reicht das, U liegt dann bei etwa 0,21. Für die BEG-Förderung braucht ihr aber höchstens 0,20, also 16 cm WLS 035 oder einen besseren Dämmstoff.',ok:1,re:'Gut, dass wir gefragt haben. Die 2 cm mehr holen wir über die Förderung locker wieder rein.',fb:'Richtig: Du unterscheidest GModG-Anforderung und Förderbedingung und nennst eine konkrete Lösung.'},
+  {t:'Bei Ziegelwänden bringt Dämmung wenig, die speichern ja Wärme.',ok:0,re:'Ach so? Dann lassen wir die Fassade, wie sie ist.',fb:'Wärmespeicherung ersetzt keine Dämmung: Die Wand hat U ≈ 1,23 W/(m²K) und ist eine der größten Verlustflächen.'}]},
+ {who:'Anke',q:'Und im Keller? Der Handwerker meinte, 10 cm unter die Decke kleben reicht.',o:[
+  {t:'Ja, 10 cm reichen auch für die Förderung.',ok:0,re:'Dann nehmen wir die 10 cm.',fb:'Mit 10 cm WLS 035 liegt U bei etwa 0,27, die BEG fordert höchstens 0,25.'},
+  {t:'Gesetzlich ja, für die Förderung nicht. Mit 12 cm WLS 035 kommt ihr auf etwa 0,23 und habt dann noch rund 2,00 m lichte Höhe.',ok:1,re:'2 Meter reichen uns für Lager und Waschkeller locker.',fb:'Richtig: Du hast die Förderung und die Raumhöhe aus dem Aufmaß zusammen bewertet. (12 cm: U = 1 / (R_T + 0,12 / 0,035) ≈ 0,234 W/(m²K))'},
+  {t:'Die Kellerdecke lohnt sich nicht, der Keller ist ja sowieso kalt.',ok:0,re:'Dann sparen wir uns den Keller.',fb:'Gerade weil der Keller kalt ist, fließt viel Wärme durch die Decke nach unten. Die Kellerdeckendämmung ist meist eine günstige, wirksame Maßnahme.'}]},
+ {who:'Jürgen',q:'Der Kessel ist über 30 Jahre alt. Müssen wir den jetzt sofort rausreißen?',o:[
+  {t:'Ja, Kessel über 30 Jahre dürfen nicht mehr betrieben werden.',ok:0,re:'Oh je, dann brauchen wir sofort einen neuen.',fb:'Das war die alte Regel aus § 72 GEG. Mit dem GModG ist die Austauschpflicht seit dem 29.07.2026 entfallen. Und laut Typenschild ist es ein Niedertemperaturkessel, der war auch nach altem Recht ausgenommen.'},
+  {t:'Nein, eine Austauschpflicht gibt es nicht mehr, und als Niedertemperaturkessel wäre er auch früher ausgenommen gewesen. Sinnvoll ist, den Tausch nach der Hüllsanierung zu planen, dann reicht ein deutlich kleinerer Wärmeerzeuger.',ok:1,re:'Dann haben wir ja etwas Luft und machen es in der richtigen Reihenfolge.',fb:'Richtig: Du nutzt die Daten vom Typenschild und den aktuellen Rechtsstand und denkst die Auslegung mit.'},
+  {t:'Am besten jetzt sofort einen neuen Gaskessel mit wieder 28 kW einbauen.',ok:0,re:'Gleiche Größe wie vorher, das klingt vernünftig.',fb:'Nach der Dämmung sinkt die Heizlast deutlich. Ein neuer Wärmeerzeuger mit 28 kW wäre dann stark überdimensioniert.'}]},
+ {who:'Anke',q:'Und womit fangen wir an?',o:[
+  {t:'Erst die neue Heizung, Dämmung kann man später immer noch machen.',ok:0,re:'Okay, dann rufen wir den Heizungsbauer an.',fb:'Umgekehrt ist es sinnvoller: Wird erst gedämmt, kann die Heizung kleiner und effizienter ausgelegt werden.'},
+  {t:'Erst die Hülle, also Fassade und Kellerdecke, dabei Rollladenkästen und Sockel mitdenken. Danach die Heizung passend auslegen. Ein individueller Sanierungsfahrplan hilft bei der Reihenfolge.',ok:1,re:'Das klingt nach einem Plan. Können Sie uns so einen Fahrplan erstellen?',fb:'Richtig: sinnvolle Reihenfolge, und du greifst die Wärmebrücken aus dem Wärmebild auf.'},
+  {t:'Zuerst die Fenster von 1994 tauschen, die sind am wichtigsten.',ok:0,re:'Neue Fenster wollten wir sowieso mal.',fb:'Die Fenster sind die jüngsten Bauteile. Fassade und Kellerdecke sind ungedämmt und haben viel höhere U-Werte.'}]}
+];
+
+/* ================= Stationen ================= */
+const ST={
+ vorgespraech:{n:1,l:'Vorgespräch',s:'Küchentisch',pos:[1.7,2.3,4.6],v:{p:[5,2.8,12],t:[1.5,2,3.5]},req:()=>true,done:()=>S.vg},
+ fassade:{n:2,l:'Außenwand',s:'Laibung und Probebohrung',pos:[5.15,2.4,-0.5],v:{p:[16,4,3],t:[5,2.4,-0.5]},req:()=>S.vg,done:()=>amOk('fassade')},
+ thermo:{n:3,l:'Wärmebild',s:'Fassade',pos:[-1.5,1.4,9.5],v:{p:[-3,4.5,22],t:[0,3.2,0]},req:()=>S.vg,done:()=>S.wbok},
+ keller:{n:4,l:'Kellerdecke',s:'Keller',pos:[-3,0.4,4.5],v:{p:[-7,2.6,14],t:[-2.5,1,4]},req:()=>S.vg,done:()=>amOk('keller')},
+ heizung:{n:5,l:'Heizung',s:'Heizungsraum',pos:[5.15,0.4,-2.6],v:{p:[14,3,-9],t:[5,1,-2.5]},req:()=>S.vg,done:()=>amOk('heizung')},
+ buero:{n:6,l:'Rechenstation',s:'Firmenwagen',pos:[7,2.5,11],v:{p:[13,4.5,18],t:[7,1,11]},req:aufmassDone,done:tasksDone},
+ gespraech:{n:7,l:'Beratungsgespräch',s:'Gartenbank',pos:[-8,1.3,2.5],v:{p:[-14,3.5,9],t:[-7.5,1,2]},req:tasksDone,done:()=>S.talk.length===TALK.length}
+};
+const ORDER=Object.keys(ST);
+const ROOMS={
+ vorgespraech:{name:'Küche',o:[0,-100,0],v:{p:[1.7,1.55,1.6],t:[-0.2,0.9,-0.6]},pts:[{l:'Ordner mit Unterlagen',pos:[0.3,0.86,-0.3],v:{p:[1.0,1.5,0.6],t:[0.3,0.8,-0.3]},act:'docs'}]},
+ keller:{name:'Keller',o:[20,-100,0],v:{p:[-0.6,1.5,2.3],t:[0.2,1.2,-1.0]},pts:[{l:'Laser-Messung',pos:[-1.0,1.1,-0.8],v:{p:[-0.1,1.3,0.7],t:[-1.0,1.0,-0.8]},a:'a-kel'},{l:'Zollstock an der Treppe',pos:[1.2,LH+0.12,-0.7],v:{p:[0.55,1.8,0.3],t:[1.25,LH+0.1,-0.7]},a:'a-kel'}]},
+ heizung:{name:'Heizungsraum',o:[40,-100,0],v:{p:[-0.9,1.55,1.1],t:[0.2,0.9,-1.0]},pts:[{l:'Typenschild',pos:[0.12,0.25,-0.77],v:{p:[0.3,0.6,0.0],t:[0.12,0.25,-0.77]},a:'a-hz'},{l:'Messprotokoll',pos:[1.47,1.5,-0.5],v:{p:[0.35,1.5,-0.45],t:[1.47,1.5,-0.5]},a:'a-hz'}]}
+};
+const wv=(o,v)=>({p:v.p.map((x,i)=>x+o[i]),t:v.t.map((x,i)=>x+o[i])});
+Object.values(ROOMS).forEach(R=>{R.wv=wv(R.o,R.v);R.pts.forEach(pt=>{pt.wpos=pt.pos.map((x,i)=>x+R.o[i]);pt.wv=wv(R.o,pt.v)})});
+const EXT={fassade:{pts:[{l:'Fensterlaibung',pos:[5.12,2.35,1.62],v:{p:[8.5,2.7,0.2],t:[5,2.35,1.6]},a:'a-laib'},{l:'Probebohrung',pos:[5.12,1.4,-0.45],v:{p:[8.2,1.9,-1.8],t:[5,1.4,-0.45]},a:'a-bohr'}]}};
+Object.values(EXT).forEach(E=>E.pts.forEach(pt=>{pt.wpos=pt.pos;pt.wv=pt.v}));
+let inside=null;
+const LOCKMSG={fassade:'Führe zuerst das Vorgespräch.',thermo:'Führe zuerst das Vorgespräch.',keller:'Führe zuerst das Vorgespräch.',heizung:'Führe zuerst das Vorgespräch.',buero:'Schließe zuerst alle Aufnahmen ab (Stationen 2 bis 5).',gespraech:'Löse zuerst alle Aufgaben an der Rechenstation.'};
+
+/* ================= UI ================= */
+const panel=document.getElementById('panel');
+let tab='station',cur=null,hint={};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function steps(){
+ const ph=[['Vorgespräch',S.vg],['Begehung',aufmassDone()],['Rechnen',tasksDone()],['Beratung',S.talk.length===TALK.length]];
+ let on=false;
+ document.getElementById('steps').innerHTML=ph.map(([l,d])=>{let c=d?'done':'';if(!d&&!on){c='on';on=true}return `<li class="${c}">${d?'✓ ':''}${l}</li>`}).join('');
+ document.getElementById('btnThermo').disabled=!S.vg;document.getElementById('btnThermo').hidden=!!inside;
+}
+
+function overview(){
+ return `<h2>Dein Auftrag</h2>
+ <p>Du arbeitest im Ingenieurbüro einer Energieberaterin und übernimmst heute den Vor-Ort-Termin bei <b>Anke und Jürgen Becker</b>. Sie haben das Einfamilienhaus von Ankes Eltern geerbt (Baujahr 1962, Marl) und wollen es vor dem Einzug sanieren.</p>
+ <p class="muted">Klicke die nummerierten Punkte am Haus an oder wähle hier eine Station. Rechne auf Papier mit der Formelsammlung und trage deine Ergebnisse an der Rechenstation ein.</p>
+ <div class="st-list">${Object.entries(ST).map(([k,s])=>{const c=s.done()?'done':(s.req()?'':'lock');return `<button type="button" class="${c}" data-go="${k}"><b>${s.done()?'✓':s.n}</b><span><strong>${s.l}</strong><br><span class="muted">${s.req()?s.s:LOCKMSG[k]}</span></span></button>`}).join('')}</div>
+ <div class="row noprint" style="margin-top:28px"><button type="button" data-act="reset" id="rst">Alles zurücksetzen</button></div>`;
+}
+
+function vVorgespraech(){
+ const log=S.asked.map(k=>{const q=QS.find(x=>x.k===k);return `<div class="msg me"><small>Du</small>${q.q}</div><div class="msg"><small>${q.who} Becker</small>${q.a}${q.doc?' <em>(liegt jetzt bei den Unterlagen)</em>':''}</div>${q.note?`<div class="fb no">${q.note}</div>`:''}`}).join('');
+ const open=QS.filter(q=>!S.asked.includes(q.k));
+ return `<h2>Vorgespräch am Küchentisch</h2>
+ <p>Die Beckers haben Kaffee gekocht. Bevor du durchs Haus gehst, klärst du, was du für die Bewertung brauchst. Wähle deine Fragen.</p>
+ <div class="chat">${log||'<div class="msg"><small>Anke Becker</small>Schön, dass Sie da sind! Fragen Sie ruhig, wir haben den ganzen Vormittag Zeit.</div>'}</div>
+ ${open.length?`<h3>Deine nächste Frage</h3>${open.map(q=>`<button type="button" class="opt" data-ask="${q.k}">${q.q}</button>`).join('')}`:''}
+ <div class="row">${S.vg?'<div class="fb ok">Vorgespräch abgeschlossen. Die Begehung ist freigeschaltet.</div>':`<button type="button" class="pri" data-act="vgdone">Zur Begehung</button>`}</div>
+ <div id="vgmsg"></div>`;
+}
+
+function fields(st){
+ return AM.filter(f=>f.st===st).map(f=>{const s=S.am[f.k]||{};const inp=f.sel?`<select id="f_${f.k}"><option value="">bitte wählen</option>${f.sel.map(o=>`<option ${s.val===o?'selected':''}>${o}</option>`).join('')}</select>`:`<input id="f_${f.k}" inputmode="decimal" autocomplete="off" value="${s.val!=null?esc(s.val):''}">`;
+  return `<label class="f" ${f.sel?'style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)"':''}><span>${f.l}${s.ok?' <b style="color:var(--ok)">✓</b>':(s.val!=null&&s.val!==''?' <b style="color:var(--brick)">?</b>':'')}</span>${inp}${f.sel?'':`<span class="muted">${f.u}</span>`}</label>`}).join('')+
+ `<div class="row"><button type="button" class="pri" data-am="${st}">Ins Aufmaß übernehmen</button></div><div id="ammsg"></div>`;
+}
+
+function ruler(x0,px,y,n){let tk=`<rect x="${x0-6}" y="${y-4}" width="${n*px+12}" height="44" fill="#f5d33b" stroke="#a88a10"/>`;for(let c=0;c<=n;c++){const tx=x0+c*px,big=c%5===0;tk+=`<line x1="${tx}" y1="${y-4}" x2="${tx}" y2="${y+(big?14:6)}" stroke="#111" stroke-width="${big?1.5:1}"/>`;if(big)tk+=`<text x="${tx}" y="${y+30}" font-size="12" text-anchor="middle" fill="#111">${c}</text>`;if(c<n)tk+=`<line x1="${tx+px/2}" y1="${y-4}" x2="${tx+px/2}" y2="${y+1}" stroke="#111"/>`}return tk+`<text x="${x0+n*px+10}" y="${y+30}" font-size="12" fill="#111">cm</text>`}
+function laibSVG(){
+ const px=16,x0=60,T=33.5*px;
+ return `<svg viewBox="0 0 700 250" role="img" aria-label="Horizontalschnitt durch die Fensterlaibung mit angelegtem Zollstock">
+ <rect width="700" height="250" fill="#f2f0ec"/>
+ <text x="${x0}" y="22" font-size="13" fill="#111">innen (Wohnzimmer)</text><text x="${x0+T}" y="22" font-size="13" text-anchor="end" fill="#111">außen</text>
+ <rect x="${x0}" y="34" width="${T}" height="86" fill="#d9d3c6" stroke="#666"/>
+ <text x="${x0+T/2}" y="62" font-size="13" text-anchor="middle" fill="#333">Laibung (verputzt)</text>
+ <rect x="${x0+15*px}" y="120" width="${7*px}" height="34" fill="#f4f4f2" stroke="#666"/><rect x="${x0+15*px+12}" y="128" width="${7*px-24}" height="18" fill="#9cc3d8"/>
+ <text x="${x0+18.5*px}" y="170" font-size="12" text-anchor="middle" fill="#333">Fensterrahmen</text>
+ <line x1="${x0}" y1="34" x2="${x0}" y2="200" stroke="#c8371e" stroke-dasharray="4 3"/><line x1="${x0+T}" y1="34" x2="${x0+T}" y2="200" stroke="#c8371e" stroke-dasharray="4 3"/>
+ ${ruler(x0,px,196,36)}
+ </svg>`;
+}
+function bohrSVG(){
+ let ch='';[[30,40],[86,40],[30,96],[86,96],[142,68]].forEach(([x,y])=>ch+=`<rect x="${x}" y="${y}" width="40" height="26" rx="3" fill="#3a1408"/>`);
+ return `<svg viewBox="0 0 700 250" role="img" aria-label="Bohrmehl und Endoskopbild der Probebohrung">
+ <rect width="700" height="250" fill="#f2f0ec"/>
+ <g transform="translate(40,40)"><text x="0" y="-12" font-size="13" fill="#111">Bohrmehl auf der Folie</text><rect x="0" y="0" width="230" height="150" fill="#fafafa" stroke="#bbb"/>
+ <path d="M40 120 Q115 40 190 120 Z" fill="#b5532f"/><path d="M70 120 Q115 70 160 120 Z" fill="#c8693f"/>
+ <rect x="20" y="126" width="40" height="8" fill="#ddd"/><text x="0" y="172" font-size="12" fill="#333">die ersten 2 cm: grau, danach durchgehend wie oben</text></g>
+ <g transform="translate(330,25)"><text x="0" y="3" font-size="13" fill="#111">Endoskop, Bohrung Ø 8 mm, 15 cm tief</text>
+ <clipPath id="ec"><circle cx="160" cy="118" r="95"/></clipPath><circle cx="160" cy="118" r="98" fill="#222"/>
+ <g clip-path="url(#ec)"><g transform="translate(50,40)"><rect x="-10" y="-10" width="260" height="190" fill="#a9472a"/>${ch}<rect x="-10" y="20" width="260" height="6" fill="#8c3a22"/><rect x="-10" y="124" width="260" height="6" fill="#8c3a22"/></g></g>
+ <circle cx="160" cy="118" r="95" fill="none" stroke="#000" stroke-width="6"/></g>
+ </svg>`;
+}
+function vFassade(){
+ return `<h2>Außenwand: Laibung und Probebohrung</h2>
+ <p>Eine Kernbohrung durch die ganze Wand wäre zu aufwendig. Du gehst zerstörungsarm vor und kombinierst mehrere Informationsquellen.</p>
+ <h3>1. Gesamtdicke an der Fensterlaibung</h3>
+ <p>Am Wohnzimmerfenster legst du den Zollstock waagerecht in der Laibung an, von der Innenputz-Oberfläche bis zur Außenputz-Oberfläche.</p>
+ <div class="svgbox" id="a-laib">${laibSVG()}</div>
+ <h3>2. Probebohrung mit Endoskop</h3>
+ <p>An einer unauffälligen Stelle hinter dem Fallrohr bohrst du ein 8-mm-Loch von außen und fängst das Bohrmehl auf einer Folie auf. Danach schiebst du das Endoskop hinein. Das Loch wird anschließend mit Reparaturmörtel geschlossen; es verschwindet ohnehin unter einer späteren Dämmung.</p>
+ <div class="svgbox" id="a-bohr">${bohrSVG()}</div>
+ <p class="muted">Die dunklen Flächen im Endoskopbild sind kleine Kammern im Stein, sie wiederholen sich regelmäßig. Eine durchgehende Luftschicht oder Dämmung würde anders aussehen.</p>
+ <h3>3. Herleiten</h3>
+ <p>Die Putzdicken findest du in der Baubeschreibung. Daraus und aus der Gesamtdicke ergibt sich die Dicke des Mauerwerks.</p>
+ ${fields('fassade')}`;
+}
+function kellerSVG(){
+ const k=7,H=23*k;
+ const ticks=Array.from({length:26},(_,i)=>{const y=i*k;const big=i%5===0;return `<line x1="0" y1="${y}" x2="${big?18:9}" y2="${y}" stroke="#111"/>${big?`<text x="22" y="${y+4}" font-size="11" fill="#111">${i}</text>`:''}`}).join('');
+ return `<svg viewBox="0 0 700 360" role="img" aria-label="Schnitt durch die Kellerdecke an der Treppenöffnung mit Zollstock und Laser-Entfernungsmesser">
+ <rect x="0" y="0" width="700" height="360" fill="#f2f0ec"/>
+ <rect x="0" y="40" width="430" height="10" fill="#8a6a4a"/><text x="10" y="32" font-size="13" fill="#111">Flur EG, Bodenbelag</text>
+ <rect x="0" y="50" width="430" height="${H}" fill="#c9c6bf" stroke="#555"/>
+ <text x="16" y="${50+H/2+5}" font-size="13" fill="#333">Decke an der Treppenöffnung (Stirnseite verputzt)</text>
+ <text x="16" y="${50+H+22}" font-size="13" fill="#111">Kellertreppe</text>
+ <g transform="translate(440,50)"><rect x="0" y="-10" width="44" height="${25*k+20}" fill="#f5d33b" stroke="#a88a10"/>${ticks}</g>
+ <text x="500" y="54" font-size="12" fill="#111">← Oberkante Estrich</text>
+ <text x="500" y="${50+H+4}" font-size="12" fill="#111">← Unterkante Deckenputz</text>
+ <g transform="translate(520,250)"><rect x="0" y="0" width="150" height="96" rx="10" fill="#c8371e"/><rect x="12" y="12" width="126" height="44" rx="4" fill="#d9f0c8"/><text x="75" y="42" font-size="22" font-family="Courier New,monospace" text-anchor="middle" fill="#111">2,115 m</text><text x="75" y="80" font-size="11" text-anchor="middle" fill="#fff">Laser, Bezug Unterkante</text></g>
+ <text x="10" y="290" font-size="13" fill="#111">Laser-Entfernungsmesser auf dem Kellerboden,</text><text x="10" y="308" font-size="13" fill="#111">Messung senkrecht bis Unterkante Kellerdecke</text>
+ </svg>`;
+}
+function vKeller(){
+ return `<h2>Keller: Kellerdecke</h2>
+ <p>Im Keller misst du mit dem Laser die lichte Raumhöhe. An der Treppenöffnung ist die Stirnseite der Decke zugänglich: Dort hältst du den Zollstock an, von der Unterkante des Deckenputzes bis zur Oberkante Estrich (Belag nicht mitmessen).</p>
+ <p class="muted">In der 3D-Ansicht kannst du die Messpunkte anklicken.</p><div class="svgbox" id="a-kel">${kellerSVG()}</div>
+ <p class="muted">Die Dicke der Stahlbetonplatte steht nicht in der Baubeschreibung. Leite sie aus deiner Messung und dem dort beschriebenen Fußbodenaufbau ab.</p>${fields('keller')}`;
+}
+
+function plateSVG(){
+ return `<svg viewBox="0 0 700 260" role="img" aria-label="Typenschild des Heizkessels und Messprotokoll">
+ <rect x="10" y="10" width="420" height="240" rx="8" fill="#d7d9db" stroke="#888"/>
+ <circle cx="26" cy="26" r="5" fill="#999"/><circle cx="414" cy="26" r="5" fill="#999"/><circle cx="26" cy="234" r="5" fill="#999"/><circle cx="414" cy="234" r="5" fill="#999"/>
+ <g font-family="Arial,sans-serif" fill="#1a1a1a"><text x="40" y="48" font-size="22" font-weight="700">THERMATEC</text><text x="250" y="48" font-size="13">Typ GK-NT 28</text>
+ <text x="40" y="78" font-size="13">Gas-Heizkessel mit atmosphärischem Brenner</text>
+ <text x="40" y="104" font-size="13">Bauart: Niedertemperatur-Heizkessel</text>
+ <text x="40" y="128" font-size="13">Nennwärmeleistung Pn: 28,0 kW</text>
+ <text x="40" y="150" font-size="13">Nennwärmebelastung Qn: 31,1 kW</text>
+ <text x="40" y="172" font-size="13">Max. Betriebsdruck: 3 bar   Max. Vorlauf: 90 °C</text>
+ <text x="40" y="196" font-size="13">Fabr.-Nr.: 93-04711    Herstelljahr: 1993</text>
+ <text x="40" y="222" font-size="12">Kategorie II2ELL3P   Erdgas E/LL</text></g>
+ <g transform="translate(450,10)"><rect width="240" height="240" fill="#fff" stroke="#999"/><g font-family="Courier New,monospace" font-size="12" fill="#222">
+ <text x="12" y="24" font-weight="700">Messprotokoll</text><text x="12" y="42">Schornsteinfeger</text><text x="12" y="66">Datum: 14.10.2026</text><text x="12" y="88">Abgastemp.: 162 °C</text><text x="12" y="108">CO2: 8,1 %</text><text x="12" y="128">Abgasverlust: 8 %</text><text x="12" y="148">Grenzwert: 10 %</text><text x="12" y="176">Ergebnis:</text><text x="12" y="194">eingehalten</text></g></g>
+ </svg>`;
+}
+function vHeizung(){
+ return `<h2>Heizungsraum</h2>
+ <p>Im Heizungsraum steht der Gaskessel. Neben dem Kessel hängt das letzte Messprotokoll des Schornsteinfegers. Nimm die Kesseldaten vom Typenschild auf.</p>
+ <p class="muted">In der 3D-Ansicht kannst du Typenschild und Protokoll anklicken.</p><div class="svgbox" id="a-hz">${plateSVG()}</div>${fields('heizung')}`;
+}
+
+function vThermo(){
+ return `<h2>Wärmebild der Fassade</h2>
+ <p>Früher Morgen, außen 2 °C, das Haus ist seit gestern beheizt. Schalte die <b>Wärmebildkamera</b> unten links in der 3D-Ansicht ein und dreh dich ums Haus. Helle Stellen geben viel Wärme ab.</p>
+ <div class="row"><button type="button" data-act="therm">${S.therm?'Wärmebildkamera ausschalten':'Wärmebildkamera einschalten'}</button></div>
+ <h3>Welche Wärmebrücken erkennst du?</h3>
+ ${WB.map(([k,l])=>`<label class="chk"><input type="checkbox" value="${k}" ${S.wb.includes(k)?'checked':''} data-wb>${l}</label>`).join('')}
+ <div class="row"><button type="button" class="pri" data-act="wbcheck">Ins Aufmaß übernehmen</button></div><div id="wbmsg">${S.wbok?'<div class="fb ok">Richtig erkannt. Der Schornsteinkopf ist warm, weil dort Abgas austritt; das ist keine Wärmebrücke.</div>':''}</div>`;
+}
+
+function vBuero(){
+ return `<h2>Rechenstation im Firmenwagen</h2>
+ <p>Rechne die Aufgaben auf Papier mit der <a href="${FS}" target="_blank" rel="noopener">Formelsammlung</a> und den Anlagen (Reiter <b>Unterlagen</b>). Trag hier deine Ergebnisse ein, gerundet auf 4 signifikante Stellen.</p>
+ ${T.map(task).join('')}
+ ${tasksDone()?'<div class="fb ok">Alle Aufgaben gelöst. Das Beratungsgespräch auf der Gartenbank ist freigeschaltet.</div><div class="row"><button type="button" class="pri" data-go="gespraech">Zum Beratungsgespräch</button></div>':''}`;
+}
+function task(t){
+ const s=S.tasks[t.id]||{};const hl=hint[t.id]||s.hints||0;
+ return `<div class="task ${s.ok?'solved':''}" id="t_${t.id}"><h3><span>${t.id}: ${t.t}</span><span class="badge">${s.ok?'gelöst':(s.tries?s.tries+' Versuch'+(s.tries>1?'e':''):'offen')}</span></h3>
+ <p>${t.q}</p>
+ <label class="f"><span>Ergebnis</span><input id="i_${t.id}" inputmode="decimal" autocomplete="off" value="${s.val!=null?esc(s.val):''}" ${s.ok?'disabled':''}><span class="muted">${t.u}</span></label>
+ ${(t.ex||[]).map(e=>`<label class="f" style="grid-template-columns:minmax(0,1fr) 120px"><span>${e.q}</span><select id="e_${t.id}_${e.k}" ${s.ok?'disabled':''}><option value=""></option>${e.o.map(o=>`<option ${s.ex&&s.ex[e.k]===o?'selected':''}>${o}</option>`).join('')}</select></label>`).join('')}
+ ${s.ok?'':`<div class="row"><button type="button" class="pri" data-chk="${t.id}">Prüfen</button>${hl<3?`<button type="button" data-hint="${t.id}">${['Hinweis','Formel','Lösungsweg'][hl]} anzeigen</button>`:''}</div>`}
+ <div id="m_${t.id}">${s.msg?`<div class="fb ${s.ok?'ok':'no'}">${s.msg}</div>`:''}</div>
+ ${hl>=1?`<div class="fb" style="background:var(--soft)"><b>Hinweis:</b> ${t.h[0]}</div>`:''}
+ ${hl>=2?`<div class="calc">${t.h[1]}</div>`:''}
+ ${hl>=3||s.ok?`<details ${hl>=3&&!s.ok?'open':''}><summary>Lösungsweg</summary><div class="calc">${t.sol()}</div></details>`:''}
+ </div>`;
+}
+
+function vGespraech(){
+ let h=`<h2>Beratungsgespräch</h2><p>Auf der Gartenbank besprichst du mit den Beckers deine Ergebnisse. Wähle jeweils die fachlich passende Antwort. Die Familie reagiert darauf.</p><div class="chat">`;
+ TALK.forEach((q,i)=>{
+  if(i>S.talk.length)return;
+  h+=`<div class="msg"><small>${q.who} Becker</small>${q.q}</div>`;
+  if(S.talk[i]!=null){const o=q.o[S.talk[i]];h+=`<div class="msg me"><small>Du</small>${o.t}</div><div class="msg"><small>${q.who} Becker</small>${o.re}</div><div class="fb ${o.ok?'ok':'no'}">${o.fb}</div>`}
+  else h+=`</div><h3>Deine Antwort</h3>${q.o.map((o,j)=>`<button type="button" class="opt" data-talk="${i}" data-o="${j}">${o.t}</button>`).join('')}<div class="chat">`;
+ });
+ h+='</div>';
+ if(S.talk.length===TALK.length){const n=S.talk.filter((c,i)=>TALK[i].o[c].ok).length;h+=`<div class="fb ${n===TALK.length?'ok':'no'}">Gespräch beendet: ${n} von ${TALK.length} Empfehlungen fachlich passend.</div><div class="row"><button type="button" class="pri" data-tabgo="prot">Zum Beratungsprotokoll</button><button type="button" data-act="talkreset">Gespräch wiederholen</button></div>`}
+ return h;
+}
+
+const VIEWS={vorgespraech:vVorgespraech,fassade:vFassade,thermo:vThermo,keller:vKeller,heizung:vHeizung,buero:vBuero,gespraech:vGespraech};
+
+function vAufmass(){
+ const grp=[['fassade','Außenwand'],['keller','Kellerdecke'],['heizung','Wärmeerzeuger']];
+ return `<h2>Aufmaßbogen</h2><p class="muted">Haus Becker, Marl. Werte werden an den Stationen übernommen.</p>
+ ${grp.map(([st,l])=>`<h3>${l}</h3><table><tbody>${AM.filter(f=>f.st===st).map(f=>{const s=S.am[f.k];return `<tr><td>${f.l}</td><td class="n">${s&&s.ok?esc(s.val)+' '+f.u:'<span class="muted">offen</span>'}</td></tr>`}).join('')}</tbody></table>`).join('')}
+ <h3>Wärmebrücken (Wärmebild)</h3><p>${S.wbok?WB.filter(w=>w[2]).map(w=>w[1]).join('; '):'<span class="muted">offen</span>'}</p>`;
+}
+
+function vDocs(){
+ const has=k=>S.asked.some(a=>(QS.find(q=>q.k===a)||{}).doc===k);
+ return `<h2>Unterlagen</h2>
+ ${has('gas')?`<div class="doc"><b>Gasabrechnungen (Stadtwerke)</b><table><thead><tr><th>Jahr</th><th class="n">Verbrauch</th></tr></thead><tbody>${GAS.map(([y,v])=>`<tr><td>${y}</td><td class="n">${v.toLocaleString('de-DE')} kWh</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Gasabrechnungen: noch nicht erhalten.</p>'}
+ ${has('bau')?`<div class="doc typed"><b>Baubeschreibung zum Bauantrag, 1962 (Auszug)</b><br><br>Außenwände: Mauerwerk nach Wahl des Unternehmers (Ziegel oder Kalksandstein), verputzt. Putzstärken: innen ca. 1,5 cm Kalkgipsputz, außen ca. 2 cm Kalkzementputz.<br><br>Kellerdecke: Stahlbeton-Massivdecke, Stärke nach Statik, unterseitig 1 cm Kalkzementputz. Fußbodenaufbau darüber: 2 cm Holzfaserdämmplatte, 4 cm Zementestrich, Belag nach Wahl.<br><br>Keller: unbeheizt. Dach: Satteldach, Holzkonstruktion.</div>
+ <div class="doc"><b>Wohnflächenberechnung</b><table><tbody><tr><td>Erdgeschoss</td><td class="n">68,4 m²</td></tr><tr><td>Dachgeschoss</td><td class="n">49,6 m²</td></tr><tr><th>Summe</th><th class="n">118,0 m²</th></tr></tbody></table></div>`:'<p class="muted">Bauunterlagen: noch nicht erhalten.</p>'}
+ <h3>Anlage 1: Wärmeleitfähigkeiten (Bemessungswerte)</h3>
+ <table><thead><tr><th>Baustoff</th><th class="n">λ in W/(mK)</th></tr></thead><tbody>
+ ${[['Kalkgipsputz',0.70],['Kalkzementputz',0.87],['Hochlochziegel (Baujahr vor 1970)',0.50],['Kalksandstein',0.99],['Porenbeton',0.21],['Stahlbeton',2.30],['Zementestrich',1.40],['Holzfaserdämmplatte (alt)',0.050],['Mineralwolle WLS 035',0.035],['Mineralwolle WLS 032',0.032],['EPS WLS 032',0.032]].map(([a,b])=>`<tr><td>${a}</td><td class="n">${String(b).replace('.',',')}</td></tr>`).join('')}
+ </tbody></table>
+ <h3>Anlage 2: Wärmeübergangswiderstände</h3>
+ <table><thead><tr><th>Bauteil</th><th class="n">R_si</th><th class="n">R_se</th></tr></thead><tbody>
+ <tr><td>Außenwand (Wärmestrom horizontal)</td><td class="n">0,13</td><td class="n">0,04</td></tr>
+ <tr><td>Dach (Wärmestrom aufwärts)</td><td class="n">0,10</td><td class="n">0,04</td></tr>
+ <tr><td>Decke gegen unbeheizten Keller (Wärmestrom abwärts)</td><td class="n">0,17</td><td class="n">0,17</td></tr></tbody></table>
+ <p class="muted">Alle Werte in m²K/W.</p>
+ <h3>Anlage 3: Anforderungswerte U_max in W/(m²K)</h3>
+ <table><thead><tr><th>Bauteil</th><th class="n">GModG, Änderung im Bestand</th><th class="n">BEG EM</th></tr></thead><tbody>
+ <tr><td>Außenwand</td><td class="n">0,24</td><td class="n">0,20</td></tr><tr><td>Kellerdecke</td><td class="n">0,30</td><td class="n">0,25</td></tr><tr><td>Dach</td><td class="n">0,24</td><td class="n">0,14</td></tr></tbody></table>
+ <h3>Anlage 4: Effizienzklassen (Endenergie in kWh/(m²a))</h3>
+ <table><tbody>${[['A+','unter 30'],['A','30 bis unter 50'],['B','50 bis unter 75'],['C','75 bis unter 100'],['D','100 bis unter 130'],['E','130 bis unter 160'],['F','160 bis unter 200'],['G','200 bis unter 250'],['H','ab 250']].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function vProt(){
+ const ok=t=>S.tasks[t.id]&&S.tasks[t.id].ok;
+ return `<div id="protokoll"><h2>Beratungsprotokoll</h2>
+ <label class="f noprint" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><span>Name</span><input id="pname" value="${esc(S.name)}" autocomplete="name"></label>
+ <p><b>Bearbeitet von:</b> ${esc(S.name)||'…'}<br><b>Objekt:</b> Einfamilienhaus Becker, Marl, Baujahr 1962, Wohnfläche 118,0 m², Keller unbeheizt</p>
+ <h3>Aufmaß</h3><table><tbody>${AM.map(f=>{const s=S.am[f.k];return `<tr><td>${f.l}</td><td class="n">${s&&s.ok?esc(s.val)+' '+f.u:'offen'}</td></tr>`}).join('')}<tr><td>Wärmebrücken</td><td>${S.wbok?'Rollladenkästen; Heizkörpernischen; Sockel':'offen'}</td></tr></tbody></table>
+ <h3>Berechnungen</h3><table><thead><tr><th>Aufgabe</th><th class="n">Ergebnis</th><th class="n">Versuche</th><th class="n">Hilfen</th></tr></thead><tbody>${T.map(t=>{const s=S.tasks[t.id]||{};return `<tr><td>${t.id}: ${t.t}</td><td class="n">${ok(t)?esc(s.val)+' '+t.u:'offen'}</td><td class="n">${s.tries||0}</td><td class="n">${s.hints||0}</td></tr>`}).join('')}</tbody></table>
+ <h3>Empfehlungen im Gespräch</h3>${S.talk.length?`<table><tbody>${S.talk.map((c,i)=>`<tr><td>${TALK[i].q}</td><td>${TALK[i].o[c].t} <b>${TALK[i].o[c].ok?'(passend)':'(nicht passend)'}</b></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Noch nicht geführt.</p>'}
+ </div><div class="row noprint"><button type="button" class="pri" data-act="print">Drucken</button><button type="button" data-act="copy">Als Text kopieren</button></div><div id="pmsg" class="noprint"></div>`;
+}
+
+const nextOpen=()=>ORDER.find(k=>!ST[k].done()&&ST[k].req())||ORDER.find(k=>!ST[k].done())||null;
+const nextAfter=k=>{const i=ORDER.indexOf(k);return ORDER.slice(i+1).find(x=>!ST[x].done()&&ST[x].req())||nextOpen()};
+function foot(k){
+ const n=nextAfter(k);
+ if(!ST[k].done())return `<div class="foot muted">Wenn du hier fertig bist, geht es unten mit <b>Weiter</b> zur nächsten Station.</div>`;
+ if(!n)return `<div class="foot"><div class="fb ok">Alle Stationen erledigt.</div><button type="button" class="pri" data-tabgo="prot">Zum Protokoll</button></div>`;
+ return `<div class="foot"><button type="button" class="pri" data-go="${n}">Weiter zu Station ${ST[n].n}: ${ST[n].l}</button></div>`;
+}
+function navbar(){
+ const i=cur?ORDER.indexOf(cur):-1,next=cur?(ORDER.slice(i+1).find(x=>ST[x].req())||(nextOpen()!==cur?nextOpen():null)):nextOpen();
+ const prevBtn=cur?(i>0?`<button type="button" data-go="${ORDER[i-1]}" aria-label="Vorherige Station">‹</button>`:`<button type="button" data-act="home" aria-label="Zur Übersicht">‹</button>`):`<button type="button" disabled aria-label="Zurück">‹</button>`;
+ const hot=next&&(!cur||ST[cur].done());
+ document.getElementById('nav').innerHTML=prevBtn+
+  `<div class="cur">${cur?`Station ${ST[cur].n} von ${ORDER.length}${ST[cur].done()?' ✓':''}<small>${ST[cur].l}</small>`:`Übersicht<small>${next?'Als Nächstes: '+ST[next].l:'Alles erledigt'}</small>`}</div>`+
+  (next?`<button type="button" class="${hot?'pri':''}" data-go="${next}">Weiter ›</button>`:(ORDER.every(k=>ST[k].done())?`<button type="button" class="pri" data-tabgo="prot">Protokoll</button>`:`<button type="button" disabled>Weiter ›</button>`));
+}
+function render(){
+ steps();
+ document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+ if(tab==='station')panel.innerHTML=cur?`<button type="button" class="back" data-act="home">← Stationsübersicht</button>`+VIEWS[cur]()+foot(cur):overview();
+ else panel.innerHTML={aufmass:vAufmass,docs:vDocs,prot:vProt}[tab]();
+ navbar();updHS();
+}
+const mobile=()=>matchMedia('(max-width:900px)').matches;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scrollPanel(){if(mobile())panel.scrollIntoView({behavior:calm()?'auto':'smooth'});else panel.scrollTop=0}
+function moveTo(v,room){if((room||inside)&&room!==inside)fadeJump(v,room);else fly(v)}
+function go(k){
+ const s=ST[k];
+ if(!s.req()){tab='station';render();const m=document.createElement('div');m.className='fb no';m.textContent=`Station ${s.n} (${s.l}) ist noch gesperrt: ${LOCKMSG[k]}`;panel.prepend(m);scrollPanel();return}
+ const R=ROOMS[k];
+ moveTo(R?R.wv:s.v,R?k:null);
+ if(k==='thermo'&&!S.therm)setTherm(true);
+ if(k!=='thermo'&&S.therm)setTherm(false);
+ cur=k;tab='station';hint={};render();scrollPanel();
+}
+function goHome(){cur=null;tab='station';render();moveTo(HOME,null);scrollPanel()}
+function goPt(pt){
+ if(pt.act==='docs'){tab='docs';render();scrollPanel()}
+ else{if(tab!=='station'){tab='station';render()}const el=document.getElementById(pt.a);if(el)el.scrollIntoView({behavior:calm()?'auto':'smooth',block:'start'})}
+ fly(pt.wv);
+}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.go)go(b.dataset.go);else if(b.dataset.tabgo){tab=b.dataset.tabgo;render();scrollPanel()}else if(b.dataset.act==='home')goHome()});
+
+/* ================= Events ================= */
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b){tab=b.dataset.tab;render()}});
+panel.addEventListener('input',e=>{if(e.target.id==='pname'){S.name=e.target.value;save()}});
+panel.addEventListener('change',e=>{if(e.target.id==='pname')render()});
+panel.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-go]');if(!b)return;const d=b.dataset;
+ if(d.go){go(d.go);return}
+ if(d.tabgo){tab=d.tabgo;render();scrollPanel();return}
+ if(d.ask){S.asked.push(d.ask);save();render();return}
+ if(d.am){const fs=AM.filter(f=>f.st===d.am);fs.forEach(f=>{const el=document.getElementById('f_'+f.k);const raw=el.value.trim();if(!raw){S.am[f.k]={val:'',ok:false};return}const ok=f.sel?raw===f.v:Math.abs(num(raw)-f.v)<=f.tol+1e-9;S.am[f.k]={val:raw,ok}});save();
+  const bad=fs.filter(f=>!S.am[f.k].ok);render();
+  document.getElementById('ammsg').innerHTML=bad.length?`<div class="fb no">Noch nicht stimmig: ${bad.map(f=>f.l).join('; ')}. Schau noch einmal genau hin.</div>`:'<div class="fb ok">Alle Werte stimmen und stehen im Aufmaßbogen.</div>';return}
+ if(d.chk){checkTask(d.chk);return}
+ if(d.hint){const s=S.tasks[d.hint]=S.tasks[d.hint]||{};s.hints=Math.min(3,(s.hints||0)+1);hint[d.hint]=s.hints;save();render();document.getElementById('t_'+d.hint).scrollIntoView({block:'nearest'});return}
+ if(d.talk!=null){S.talk[+d.talk]=+d.o;save();render();panel.scrollTop=panel.scrollHeight;return}
+ switch(d.act){
+  case 'home':goHome();break;
+  case 'vgdone':{const miss=REQ.filter(k=>!S.asked.includes(k));if(miss.length){document.getElementById('vgmsg').innerHTML='<div class="fb no">Dir fehlen noch Informationen, die du für die Berechnungen brauchst. Denk an Verbrauchsdaten, Bauunterlagen und daran, welche Räume beheizt sind.</div>'}else{S.vg=true;save();render()}break}
+  case 'therm':setTherm(!S.therm);render();break;
+  case 'wbcheck':{const sel=[...panel.querySelectorAll('[data-wb]:checked')].map(i=>i.value);S.wb=sel;const ok=WB.every(([k,,c])=>sel.includes(k)===!!c);S.wbok=ok;save();render();if(!ok)document.getElementById('wbmsg').innerHTML='<div class="fb no">Noch nicht ganz. Achte darauf, welche hellen Stellen Wärmeverluste durch die Hülle zeigen und welche eine andere Ursache haben.</div>';break}
+  case 'talkreset':S.talk=[];save();render();break;
+  case 'reset':if(b.dataset.sure){S=blank();save();cur=null;setTherm(false);render();moveTo(HOME,null)}else{b.dataset.sure=1;b.textContent='Wirklich alles löschen? Nochmal klicken';b.classList.add('pri')}break;
+  case 'print':try{window.print()}catch(err){}document.getElementById('pmsg').innerHTML='<p class="muted">Falls sich kein Druckdialog öffnet: Seite direkt im Browser öffnen oder den Text kopieren.</p>';break;
+  case 'copy':{const t=document.getElementById('protokoll').innerText;navigator.clipboard.writeText(t).then(()=>{document.getElementById('pmsg').innerHTML='<div class="fb ok">Protokoll kopiert.</div>'}).catch(()=>{document.getElementById('pmsg').innerHTML='<div class="fb no">Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.</div>'});break}
+ }
+});
+function checkTask(id){
+ const t=T.find(x=>x.id===id);const s=S.tasks[id]=S.tasks[id]||{};
+ const raw=document.getElementById('i_'+id).value.trim();const x=num(raw);s.val=raw;s.ex={};
+ (t.ex||[]).forEach(e=>s.ex[e.k]=document.getElementById(`e_${id}_${e.k}`).value);
+ if(!isFinite(x)){s.msg='Bitte eine Zahl eingeben.';render();return}
+ s.tries=(s.tries||0)+1;
+ const valOk=Math.abs(x-t.v)/t.v<=t.tol;
+ const exBad=(t.ex||[]).filter(e=>s.ex[e.k]!==e.v);
+ if(valOk&&!exBad.length){s.ok=true;s.msg=`Richtig: ${fmt(t.v)} ${t.u}.`}
+ else if(valOk){s.msg='Dein Zahlenwert stimmt. Prüfe noch deine Auswahl: '+exBad.map(e=>e.q).join(' ')}
+ else{const er=t.errs.find(([v])=>Math.abs(x-v)/v<=(t.etol||0.015));s.msg=er?er[1]:'Noch nicht richtig. Prüfe deinen Rechenweg, die Einheiten und deine Aufmaßwerte, oder hol dir einen Hinweis.'}
+ save();render();const el=document.getElementById('t_'+id);if(el)el.scrollIntoView({block:'nearest'});
+}
+
+/* ================= 3D-Szene ================= */
+const vp=document.getElementById('vp');
+const HOME={p:[16,10,20],t:[0,2.5,0]};
+let renderer,camera,controls,scene,flyAnim=null;const hsEls={};const thermList=[];
+const SKY=0xcfdde6,TH_BG=0x0d0b22;
+function setTherm(on){S.therm=on;save();if(!scene)return;
+ thermList.forEach(m=>{m.material=on?m.userData.mT:m.userData.mN});
+ scene.background.set(on?TH_BG:SKY);scene.fog.color.set(on?TH_BG:SKY);
+ document.getElementById('legend').style.display=on?'block':'none';
+ document.getElementById('btnThermo').textContent=on?'Normalansicht':'Wärmebildkamera';}
+let LIGHT=()=>{};
+function freeLimits(){Object.assign(controls,{minAzimuthAngle:-Infinity,maxAzimuthAngle:Infinity,minDistance:0.05,maxDistance:100,minPolarAngle:0,maxPolarAngle:Math.PI})}
+function applyLimits(){if(!controls)return;
+ if(inside){const off=camera.position.clone().sub(controls.target),az=Math.atan2(off.x,off.z),d=off.length();
+  Object.assign(controls,{minAzimuthAngle:az-0.9,maxAzimuthAngle:az+0.9,minDistance:Math.max(0.25,d*0.5),maxDistance:d*1.1,minPolarAngle:0.35,maxPolarAngle:2.3,enablePan:false})}
+ else Object.assign(controls,{minAzimuthAngle:-Infinity,maxAzimuthAngle:Infinity,minDistance:5,maxDistance:45,minPolarAngle:0,maxPolarAngle:1.47,enablePan:true})}
+function fly(v){if(!camera)return;const p0=camera.position.clone(),t0=controls.target.clone(),p1=new THREE.Vector3(...v.p),t1=new THREE.Vector3(...v.t);
+ freeLimits();
+ if(calm()){camera.position.copy(p1);controls.target.copy(t1);controls.update();applyLimits();return}
+ flyAnim={p0,t0,p1,t1,s:performance.now(),d:inside?700:1000};}
+function fadeJump(v,room){
+ const set=()=>{inside=room;if(!camera){updHS();return}LIGHT(!!room);flyAnim=null;freeLimits();camera.position.set(...v.p);controls.target.set(...v.t);controls.update();applyLimits();updHS()};
+ if(room&&S.therm)setTherm(false);
+ const f=document.getElementById('fade');if(!camera||calm()){set();return}
+ f.style.opacity=1;setTimeout(()=>{set();f.style.opacity=0},270);
+}
+function updHS(){
+ const wh=document.getElementById('where');wh.style.display=inside?'block':'none';if(inside)wh.textContent='Im Haus: '+ROOMS[inside].name;
+ document.getElementById('btnRoom').hidden=!inside;document.getElementById('btnHome').textContent=inside?'Nach draußen':'Gesamtansicht';
+ document.getElementById('btnThermo').disabled=!S.vg;document.getElementById('btnThermo').hidden=!!inside;
+Object.entries(ST).forEach(([k,s])=>{const el=hsEls[k];if(!el)return;el.className='hs'+(s.done()?' done':(s.req()?'':' lock'));el.querySelector('b').textContent=s.done()?'✓':s.n})}
+
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ vp.prepend(renderer.domElement);
+ scene=new THREE.Scene();scene.background=new THREE.Color(SKY);scene.fog=new THREE.Fog(SKY,45,90);
+ camera=new THREE.PerspectiveCamera(42,1,0.1,200);camera.position.set(...HOME.p);
+ controls=new THREE.OrbitControls(camera,renderer.domElement);controls.target.set(...HOME.t);controls.enableDamping=true;controls.minDistance=5;controls.maxDistance=45;controls.maxPolarAngle=1.47;controls.enablePan=true;
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8a9a80,0.75));
+ const hemi=scene.children[scene.children.length-1];const sun=new THREE.DirectionalLight(0xfff1dd,0.85);sun.position.set(14,22,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:70});scene.add(sun);
+ LIGHT=on=>{sun.intensity=on?0.12:0.85;hemi.intensity=on?0.62:0.75;hemi.groundColor.set(on?0xa49e95:0x8a9a80)};
+ const cache={};
+ const mat=(c,basic)=>{const k=c+(basic?'b':'s');return cache[k]||(cache[k]=basic?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshStandardMaterial({color:c,roughness:.9,metalness:0}))};
+ const mk=(geo,c,th,par=scene)=>{const m=new THREE.Mesh(geo,mat(c));m.userData.mN=m.material;m.userData.mT=mat(th,true);m.castShadow=true;m.receiveShadow=true;thermList.push(m);par.add(m);return m};
+ const box=(w,h,d,x,y,z,c,th,par)=>{const m=mk(new THREE.BoxGeometry(w,h,d),c,th,par);m.position.set(x,y,z);return m};
+ const WALL='#e8e2d6',TW='#b8326e';
+ // Gelände
+ const g=mk(new THREE.PlaneGeometry(120,120),'#9db084','#1b1464');g.rotation.x=-Math.PI/2;g.castShadow=false;
+ box(120,0.04,7,0,0.02,15,'#6d6c69','#1d1668');box(120,0.06,2,0,0.03,11,'#bdb8ae','#221a70');
+ box(3.2,0.05,7,7,0.03,7.5,'#b3aea5','#221a70');
+ // Haus
+ box(10.1,0.7,8.6,0,0.35,0,'#8f8b84','#4a2a8c');
+ box(10.14,0.3,8.64,0,0.82,0,'#8f8b84','#f06a1d');
+ box(10,3.6,8.5,0,2.5,0,WALL,TW);
+ const hw=4.25,rh=3.8*hw/4.7,top=4.3;
+ const sh=new THREE.Shape();sh.moveTo(-hw,0);sh.lineTo(hw,0);sh.lineTo(0,rh);sh.lineTo(-hw,0);
+ const gg=new THREE.ExtrudeGeometry(sh,{depth:10,bevelEnabled:false});gg.rotateY(Math.PI/2);gg.translate(-5,top,0);mk(gg,WALL,TW);
+ const ang=Math.atan(3.8/4.7),sl=Math.hypot(4.7,3.8)+0.1;
+ [1,-1].forEach(sg=>{const r=box(10.8,0.2,sl,0,top+1.9+0.1,sg*2.35,'#7b3a2c','#4b2a8c');r.rotation.x=sg*ang});
+ box(0.6,1.8,0.6,2,top+3.1,-1.1,'#8b4b3a','#fff3b0');
+ // Fenster
+ const addWin=(side,u,yc,w,h,o={})=>{const gr=new THREE.Group();
+  box(w+0.12,h+0.12,0.05,0,0,0.025,'#f4f4f2','#3b2a7a',gr);box(w,h,0.06,0,0,0.035,'#3c4a58','#3b2a7a',gr);box(0.06,h,0.07,0,0,0.04,'#f4f4f2','#3b2a7a',gr);
+  box(w+0.24,0.05,0.2,0,-h/2-0.08,0.08,'#a7a39c','#6a2b86',gr);
+  if(o.rk!==false){box(w+0.14,0.3,0.03,0,h/2+0.22,0.015,'#e2dbcd','#ffe066',gr)}
+  if(o.ni){const nh=yc-h/2-0.12-1.05;box(w+0.1,nh,0.012,0,-h/2-0.12-nh/2,0.006,WALL,'#f37a2a',gr)}
+  const d=0.0,P={front:[u,yc,hw+d,0],back:[u,yc,-hw-d,Math.PI],east:[5+d,yc,u,Math.PI/2],west:[-5-d,yc,u,-Math.PI/2]}[side];
+  gr.position.set(P[0],P[1],P[2]);gr.rotation.y=P[3];scene.add(gr)};
+ [[-3,1.5],[-0.6,1.5],[3.7,1.0]].forEach(([u,w])=>addWin('front',u,2.35,w,1.3,{ni:1}));
+ [[-3,1.5],[0.5,1.5],[3.4,1.0]].forEach(([u,w])=>addWin('back',-u,2.35,w,1.3,{ni:1}));
+ [2.2,-2.4].forEach(u=>{addWin('east',u,2.35,1.2,1.3,{ni:1});addWin('west',u,2.35,1.2,1.3,{ni:1})});
+ [1.3,-1.3].forEach(u=>{addWin('east',u,5.4,1.0,1.1);addWin('west',u,5.4,1.0,1.1)});
+ [['front',-3],['front',3.7],['east',-2.6],['west',1]].forEach(([s,u])=>addWin(s,u,0.4,0.8,0.36,{rk:false}));
+ // Tür
+ const dg=new THREE.Group();box(1.1,2.2,0.08,0,0,0.04,'#5b4636','#c8406a',dg);box(1.8,0.12,1.2,0,1.2,0.6,'#a7a39c','#4b2a8c',dg);dg.position.set(1.7,2.1,hw);scene.add(dg);
+ box(1.6,0.2,1.2,1.7,0.9,hw+0.6,'#a7a39c','#3b2a7a');box(1.6,0.2,0.4,1.7,0.6,hw+1.3,'#a7a39c','#3b2a7a');box(1.6,0.2,0.4,1.7,0.3,hw+1.7,'#a7a39c','#3b2a7a');
+ box(0.12,7.3,0.12,5.08,3.7,-0.15,'#8a8a8a','#4b2a8c');{const hb=mk(new THREE.CylinderGeometry(0.025,0.025,0.03,12),'#2a1a12','#4b2a8c');hb.rotation.z=Math.PI/2;hb.position.set(5.01,1.4,-0.45);const ds=box(0.01,0.12,0.16,5.006,1.33,-0.45,'#b5532f','#4b2a8c');}
+ // Bäume, Bank, Firmenwagen
+ const tree=(x,z,s)=>{box(0.3*s,1.6*s,0.3*s,x,0.8*s,z,'#6b4a33','#241a6e');const c=mk(new THREE.IcosahedronGeometry(1.4*s,0),'#5f8a4a','#241a6e');c.position.set(x,2.4*s,z)};
+ tree(-9,-3,1.3);tree(-12,-8,1);tree(9,-7,1.2);tree(-4,-10,1.4);
+ box(1.8,0.08,0.5,-8,0.5,2.5,'#7a5a3c','#2a1d78');box(1.8,0.5,0.08,-8,0.8,2.25,'#7a5a3c','#2a1d78');box(0.1,0.5,0.4,-8.8,0.25,2.5,'#555','#2a1d78');box(0.1,0.5,0.4,-7.2,0.25,2.5,'#555','#2a1d78');
+ box(2.1,1.7,4.6,7,1.25,12.5,'#f2f2f0','#2a1d78');box(2.12,0.25,4.62,7,1.3,12.5,'#c8371e','#2a1d78');box(1.9,0.6,0.05,7,1.75,10.18,'#3c4a58','#2a1d78');
+ [[-1,-1.6],[1,-1.6],[-1,1.6],[1,1.6]].forEach(([dx,dz])=>{const w=mk(new THREE.CylinderGeometry(0.38,0.38,0.25,16),'#222','#1b1464');w.rotation.z=Math.PI/2;w.position.set(7+dx,0.38,12.5+dz)});
+ // Innenräume
+ const P2=Math.PI/2;
+ const room=o=>{const gr=new THREE.Group();gr.position.set(...o);scene.add(gr);return gr};
+ const pl=(w,h,x,y,z,rx,ry,c,par)=>{const m=mk(new THREE.PlaneGeometry(w,h),c,'#1b1464',par);m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.castShadow=false;return m};
+ const glow=(geo,c,par,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c,true));m.position.set(x,y,z);par.add(m);return m};
+ const cyl=(r,h,x,y,z,c,par,rx=0,rz=0)=>{const m=mk(new THREE.CylinderGeometry(r,r,h,18),c,'#1b1464',par);m.position.set(x,y,z);m.rotation.set(rx,0,rz);return m};
+ const shell=(gr,w,h,d,cf,cw,cc)=>{pl(w,d,0,0,0,-P2,0,cf,gr);if(cc)pl(w,d,0,h,0,P2,0,cc,gr);pl(w,h,0,h/2,-d/2,0,0,cw,gr);pl(w,h,0,h/2,d/2,0,Math.PI,cw,gr);pl(d,h,-w/2,h/2,0,0,P2,cw,gr);pl(d,h,w/2,h/2,0,0,-P2,cw,gr)};
+ const lamp=(gr,x,y,z,i)=>{glow(new THREE.SphereGeometry(0.07,12,8),'#fff3c4',gr,x,y,z);const L=new THREE.PointLight(0xfff0d8,i,9,1.5);L.position.set(x,y-0.1,z);gr.add(L)};
+ const person=(gr,x,z,o)=>{const P=new THREE.Group();P.position.set(x,0,z);gr.add(P);const SK=o.skin||'#e2bb98',T='#1b1464';
+  const part=(geo,c,px,py,pz,rx=0,ry=0,rz=0,sc)=>{const m=mk(geo,c,T,P);m.position.set(px,py,pz);m.rotation.set(rx,ry,rz);if(sc)m.scale.set(...sc);m.castShadow=false;return m};
+  const cap=(r,l)=>new THREE.CapsuleGeometry(r,l,6,12);
+  const SPH=(r,ps,pl,ts,tl)=>new THREE.SphereGeometry(r,32,20,ps,pl,ts,tl);
+  const HY=1.22,HZ=0.01;
+  [-1,1].forEach(sd=>{
+   part(cap(0.075,0.3),o.legs,sd*0.1,0.54,0.12,Math.PI/2);
+   part(cap(0.06,0.32),o.legs,sd*0.1,0.29,0.3);
+   part(new THREE.BoxGeometry(0.1,0.07,0.22),o.shoe,sd*0.1,0.035,0.35);
+   part(cap(0.052,0.2),o.top,sd*0.21,0.9,0.05,-0.55,0,sd*0.12);
+   part(cap(0.045,0.22),o.top,sd*0.15,0.81,0.25,Math.PI/2,sd*0.35);
+   part(new THREE.SphereGeometry(0.045,12,10),SK,sd*0.09,0.81,0.38,0,0,0,[1,0.7,1.25]);
+   // Ohren
+   part(new THREE.SphereGeometry(0.022,10,8),SK,sd*0.089,HY,HZ-0.005,0,0,0,[0.45,1,0.8]);
+   // Augen: Lederhaut, Iris, Pupille, Lid, Braue
+   part(new THREE.SphereGeometry(0.013,16,12),'#f7f4ee',sd*0.032,HY+0.016,HZ+0.083,0,0,0,[1,0.75,0.5]);
+   part(new THREE.SphereGeometry(0.0068,14,10),o.eye,sd*0.032,HY+0.016,HZ+0.0885,0,0,0,[1,1,0.4]);
+   part(new THREE.SphereGeometry(0.0034,10,8),'#111',sd*0.032,HY+0.016,HZ+0.0915);
+   part(SPH(0.0138,0,Math.PI*2,0,0.95),SK,sd*0.032,HY+0.017,HZ+0.083,0.2,0,0,[1,0.8,0.55]);
+   part(cap(0.0035,0.024),o.brow||o.hair,sd*0.033,HY+0.034,HZ+0.09,0,sd*-0.3,Math.PI/2+sd*0.12);
+   if(o.blush)part(new THREE.SphereGeometry(0.013,12,8),'#e8b09c',sd*0.047,HY-0.014,HZ+0.075,0,sd*0.5,0,[1,0.7,0.25]);
+  });
+  part(new THREE.CylinderGeometry(0.17,0.15,0.48,16),o.top,0,0.79,-0.02,0.08,0,0,[1,1,0.62]);
+  part(cap(0.075,0.26),o.top,0,1.0,-0.02,0,0,Math.PI/2,[1,1,0.8]);
+  part(new THREE.CylinderGeometry(0.045,0.05,0.09,12),SK,0,1.08,0);
+  // Kopf: Schädel + Kinn
+  part(new THREE.SphereGeometry(0.1,32,24),SK,0,HY,HZ,0,0,0,[0.88,1.08,0.95]);
+  // Nase, Mund
+  part(new THREE.SphereGeometry(0.016,14,10),SK,0,HY,HZ+0.093,0,0,0,[0.75,1.5,1]);
+  part(new THREE.SphereGeometry(0.0095,12,10),SK,0,HY-0.016,HZ+0.099);
+  part(new THREE.TorusGeometry(0.03,0.0038,6,20,1.3),o.lip||'#a65b52',0,HY-0.04+0.03,HZ+0.084,-0.12,0,-Math.PI/2-0.65);
+  // Haare
+  const R0=0.104,HC=o.hair;
+  if(o.style==='bob'){
+   part(SPH(R0+0.005,0,Math.PI*2,0,1.2),HC,0,HY+0.006,HZ,0.1,0,0,[0.92,1.08,1.0]);
+   part(SPH(R0+0.012,Math.PI/2+0.9,Math.PI*2-1.8,0,2.2),HC,0,HY,HZ-0.008,0,0,0,[0.95,1.12,1.0]);
+   [-1,1].forEach(sd=>part(cap(0.026,0.1),HC,sd*0.082,HY-0.05,HZ+0.03,0.12,0,sd*0.06));
+  }else{
+   part(SPH(R0+0.003,0,Math.PI*2,0,0.95),HC,0,HY+0.004,HZ-0.004,0.05,0,0,[0.9,1.07,0.98]);
+   part(SPH(R0+0.004,Math.PI/2+1.0,Math.PI*2-2.0,0.3,1.45),HC,0,HY,HZ-0.004,0,0,0,[0.9,1.08,0.98]);
+   if(o.beard){part(SPH(R0+0.002,Math.PI/2-1.05,2.1,2.05,0.62),o.beard,0,HY+0.002,HZ+0.002,0,0,0,[0.9,1.08,0.98]);
+    part(cap(0.0065,0.03),o.beard,0,HY-0.027,HZ+0.097,0,0,Math.PI/2)}
+  }
+  if(o.glasses){[-1,1].forEach(sd=>part(new THREE.TorusGeometry(0.022,0.0032,6,20),'#2a2a2a',sd*0.034,HY+0.018,HZ+0.098,0,0,0,[1,0.82,1]));
+   part(new THREE.BoxGeometry(0.018,0.003,0.003),'#2a2a2a',0,HY+0.022,HZ+0.1);
+   [-1,1].forEach(sd=>part(new THREE.BoxGeometry(0.003,0.003,0.09),'#2a2a2a',sd*0.056,HY+0.02,HZ+0.055))}
+ };
+ const chair=(gr,x,z,ry)=>{const c=new THREE.Group();box(0.45,0.05,0.45,0,0.45,0,'#8a6a48','#1b1464',c);box(0.45,0.45,0.04,0,0.7,-0.21,'#8a6a48','#1b1464',c);[[-.2,-.2],[.2,-.2],[-.2,.2],[.2,.2]].forEach(([a,b])=>box(0.04,0.45,0.04,a,0.22,b,'#6b4f35','#1b1464',c));c.position.set(x,0,z);c.rotation.y=ry;gr.add(c)};
+ { // Küche
+  const K=room(ROOMS.vorgespraech.o);shell(K,4.6,2.6,4.2,'#b38b63','#eee8db','#f6f4ef');
+  box(1.52,1.32,0.04,0.6,1.55,-2.1,'#f4f4f2','#1b1464',K);glow(new THREE.PlaneGeometry(1.4,1.2),'#cfe3ee',K,0.6,1.55,-2.075);box(0.05,1.2,0.03,0.6,1.55,-2.06,'#f4f4f2','#1b1464',K);box(1.6,0.04,0.22,0.6,0.93,-2.0,'#d6d0c4','#1b1464',K);
+  box(1.0,0.5,0.08,0.6,0.5,-2.04,'#fbfbf8','#1b1464',K);
+  box(0.6,0.88,3.0,-2.0,0.44,-0.3,'#7f8c7a','#1b1464',K);box(0.64,0.04,3.04,-2.0,0.9,-0.3,'#3a3a3a','#1b1464',K);box(0.35,0.7,3.0,-2.12,1.85,-0.3,'#7f8c7a','#1b1464',K);
+  box(1.4,0.05,0.9,0,0.74,-0.4,'#c49a6c','#1b1464',K);[[-.65,-.78],[.65,-.78],[-.65,-.02],[.65,-.02]].forEach(([a,b])=>box(0.05,0.72,0.05,a,0.36,b,'#8a6a48','#1b1464',K));
+  chair(K,-0.35,-1.15,0);chair(K,0.4,-1.15,0);chair(K,-0.35,0.35,Math.PI);chair(K,0.4,0.35,Math.PI);
+  person(K,-0.35,-1.12,{top:'#2f6f8f',legs:'#3b3f4a',shoe:'#5a3a2a',hair:'#6b4a2b',brow:'#4a3220',eye:'#4e7a4a',style:'bob',blush:1,lip:'#b0605a'});person(K,0.4,-1.12,{top:'#6f7f5a',legs:'#34507a',shoe:'#2a2a2a',hair:'#a3a3a3',brow:'#7d7d7d',eye:'#4a6a8a',beard:'#b8b8b8',glasses:1,skin:'#ddb48f'});
+  box(0.3,0.06,0.24,0.3,0.795,-0.3,'#2b4c9a','#1b1464',K);
+  [[-0.3,-0.6],[0.35,-0.65],[0.0,-0.1]].forEach(([a,b])=>cyl(0.04,0.09,a,0.81,b,'#fbfbf8',K));
+  lamp(K,0,2.3,-0.4,0.55);
+ }
+ { // Keller
+  const h=LH,KE=room(ROOMS.keller.o);shell(KE,4,h,5,'#8f8b84','#d2cfc8',null);
+  pl(3,5,-0.5,h,0,P2,0,'#dedbd4',KE);pl(1,3.2,1.5,h,0.9,P2,0,'#dedbd4',KE);
+  const H2=1.6;
+  pl(1,0.23,1.5,h+0.115,-0.7,0,Math.PI,'#c9c6bf',KE);pl(1,H2-0.23,1.5,h+0.23+(H2-0.23)/2,-0.7,0,Math.PI,'#eee8db',KE);
+  box(1.0,0.015,0.03,1.5,h+0.238,-0.69,'#8a6a4a','#1b1464',KE);
+  pl(1.8,H2,1,h+H2/2,-1.6,0,P2,'#eee8db',KE);pl(1.8,H2,2,h+H2/2,-1.6,0,-P2,'#eee8db',KE);pl(1,H2,1.5,h+H2/2,-2.5,0,0,'#eee8db',KE);pl(1,1.8,1.5,h+H2,-1.6,P2,0,'#f6f4ef',KE);
+  for(let i=0;i<10;i++)box(0.98,(i+1)*h/10,0.25,1.5,(i+1)*h/20,-(i+0.5)*0.25,'#a7a39c','#1b1464',KE);
+  box(0.05,0.42,0.008,1.2,h+0.12,-0.704,'#f5d33b','#1b1464',KE);
+  box(0.07,0.04,0.12,-1.0,0.02,-0.8,'#c8371e','#1b1464',KE);glow(new THREE.CylinderGeometry(0.004,0.004,h,6),'#ff2a1a',KE,-1.0,h/2,-0.8);glow(new THREE.SphereGeometry(0.02,8,6),'#ff2a1a',KE,-1.0,h-0.01,-0.8);
+  box(0.6,0.85,0.6,-1.65,0.425,2.15,'#f2f2f0','#1b1464',KE);cyl(0.18,0.02,-1.65,0.5,1.845,'#333',KE,P2);
+  [0.4,0.9,1.4].forEach(y=>box(0.4,0.03,1.2,-1.78,y,-1.5,'#9a7b55','#1b1464',KE));[-2.1,-0.9].forEach(z=>box(0.4,1.5,0.03,-1.78,0.75,z,'#9a7b55','#1b1464',KE));
+  [[0.43,-1.8],[0.93,-1.3],[1.43,-1.7]].forEach(([y,z])=>box(0.3,0.22,0.3,-1.78,y+0.11,z,'#c4a27a','#1b1464',KE));
+  glow(new THREE.PlaneGeometry(0.8,0.4),'#cfe3ee',KE,0.5,1.75,2.49).rotation.y=Math.PI;
+  lamp(KE,-0.3,h-0.12,0.6,1.2);
+ }
+ { // Heizungsraum
+  const h=LH,HZ=room(ROOMS.heizung.o);shell(HZ,3,h,3,'#8f8b84','#d2cfc8','#dedbd4');
+  box(0.6,0.95,0.65,0,0.475,-1.1,'#ebe5d6','#1b1464',HZ);box(0.5,0.35,0.02,0,0.72,-0.77,'#c9c2b0','#1b1464',HZ);glow(new THREE.PlaneGeometry(0.06,0.04),'#ff8a2a',HZ,0.15,0.75,-0.758);
+  box(0.18,0.1,0.006,0.12,0.25,-0.773,'#bfc3c7','#1b1464',HZ);
+  cyl(0.075,0.45,0,1.175,-1.2,'#b7b7b7',HZ);cyl(0.075,0.32,0,1.4,-1.34,'#b7b7b7',HZ,P2);
+  cyl(0.022,h-0.95,-0.2,(0.95+h)/2,-1.3,'#c8371e',HZ);cyl(0.022,h-0.95,-0.1,(0.95+h)/2,-1.3,'#2a5fa8',HZ);
+  cyl(0.18,0.45,0.95,1.3,-1.3,'#c8371e',HZ);
+  box(0.3,0.25,0.18,-1.1,1.4,-1.4,'#e8c64a','#1b1464',HZ);cyl(0.02,1.25,-1.1,0.62,-1.42,'#e8c64a',HZ);
+  pl(0.21,0.3,1.49,1.5,-0.5,0,-P2,'#fbfbf8',HZ);
+  lamp(HZ,0,h-0.12,0.2,1.0);
+ }
+ // Hotspots
+ Object.entries(ST).forEach(([k,s])=>{const b=document.createElement('button');b.type='button';b.className='hs';b.innerHTML=`<b>${s.n}</b><span>${s.l}</span>`;b.setAttribute('aria-label',`Station ${s.n}: ${s.l}`);b.addEventListener('click',()=>go(k));vp.appendChild(b);hsEls[k]=b});
+ const PTS=[];[...Object.entries(ROOMS),...Object.entries(EXT).map(([k,E])=>['ext:'+k,E])].forEach(([rk,R])=>R.pts.forEach(pt=>{const b=document.createElement('button');b.type='button';b.className='hs pt';b.innerHTML=`<b>+</b><span>${pt.l}</span>`;b.addEventListener('click',()=>goPt(pt));vp.appendChild(b);PTS.push({rk,pt,el:b})}));
+ document.getElementById('btnRoom').addEventListener('click',()=>{if(inside)fly(ROOMS[inside].wv)});
+ const v3=new THREE.Vector3(),rc=new THREE.Raycaster(),occ=thermList.filter(m=>m!==g);let fr=0;const hid={};
+ const place=(el,pos,vis0)=>{v3.set(...pos).project(camera);const vis=vis0&&v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1;el.style.display=vis?'flex':'none';if(vis){const W=vp.clientWidth,x=Math.max(4,Math.min(W-el.offsetWidth-4,(v3.x+1)/2*W-18));el.style.transform=`translate(${x}px,${(1-v3.y)/2*vp.clientHeight-18}px)`}};
+ const size=()=>{const w=vp.clientWidth,h=vp.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1?62:42;camera.updateProjectionMatrix()};
+ const ro=new ResizeObserver(size);ro.observe(vp);size();
+ const loop=t=>{requestAnimationFrame(loop);
+  if(flyAnim){let k=Math.min(1,(t-flyAnim.s)/flyAnim.d);k=k<.5?2*k*k:1-((-2*k+2)**2)/2;camera.position.lerpVectors(flyAnim.p0,flyAnim.p1,k);controls.target.lerpVectors(flyAnim.t0,flyAnim.t1,k);if(k>=1){flyAnim=null;applyLimits()}}
+  controls.update();renderer.render(scene,camera);
+  const W=vp.clientWidth,H=vp.clientHeight;
+  if(fr++%6===0&&!inside)Object.entries(ST).forEach(([k,s])=>{const pt=new THREE.Vector3(...s.pos),dir=pt.clone().sub(camera.position),dist=dir.length();rc.set(camera.position,dir.normalize());rc.far=dist-0.35;hid[k]=rc.intersectObjects(occ,false).length>0});
+  Object.entries(ST).forEach(([k,s])=>place(hsEls[k],s.pos,!inside&&!hid[k]&&!flyAnim));
+  PTS.forEach(o=>place(o.el,o.pt.wpos,!flyAnim&&(o.rk.startsWith('ext:')?(!inside&&tab==='station'&&'ext:'+cur===o.rk):inside===o.rk)))};
+ requestAnimationFrame(loop);
+ if(S.therm)setTherm(true);
+}catch(err){vp.insertAdjacentHTML('beforeend','<div class="nogl"><p><b>Die 3D-Ansicht kann auf diesem Gerät nicht angezeigt werden.</b><br>Alle Stationen sind über die Stationsübersicht erreichbar.</p></div>')}
+
+document.getElementById('btnThermo').addEventListener('click',()=>{setTherm(!S.therm);if(cur==='thermo')render()});
+document.getElementById('btnHome').addEventListener('click',()=>{if(inside)fadeJump(ST[inside].v,null);else fly(HOME)});
+render();
+}
+</script>
+</body>
+</html>
