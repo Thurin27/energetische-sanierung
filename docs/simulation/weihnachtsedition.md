@@ -9,6 +9,7 @@ Samstag vor dem 4. Advent: Familie Becker braucht noch schnell eine Energieberat
 - **Pflicht** sind die Stationen 1 bis 7. An der Rechenstation reichen die Aufgaben A1, A2, A4 und A6; A3 und A5 sind Bonusaufgaben.
 - Extra-Sterne gibt es für das **Wichtelquiz** (Station 8, Fragen zum ganzen Themenkomplex) und für **sechs versteckte Geschenke** am und im Haus.
 - Klick in der 3D-Ansicht ruhig auch auf Dinge, die verdächtig aussehen.
+- Zwei **Minispiele** bringen bis zu je drei weitere Sterne: eines im Firmenwagen nach der Rechenstation, eines gut versteckt im Haus.
 
 !!! warning "Abgabe"
     Trag am Ende unter **Urkunde** deinen Namen ein, klick auf **PDF erstellen** und leg das PDF im **IServ-Klassenordner** ab. Am besten öffnest du die Simulation dafür im Vollbild.
