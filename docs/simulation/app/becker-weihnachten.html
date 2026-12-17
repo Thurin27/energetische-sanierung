@@ -325,7 +325,7 @@ function steps(){scoreBar();
 function overview(){
  return `<h2>Letzter Termin vor Weihnachten</h2>
  <p>Samstag vor dem 4. Advent, im Ingenieurbüro brennt schon die Weihnachtsbeleuchtung. Da ruft <b>Familie Becker</b> an: Sie haben das Haus von Ankes Eltern geerbt (Baujahr 1962, Marl) und wollen im neuen Jahr sanieren. Ob du nicht noch schnell vorbeikommen kannst? Es gibt auch Plätzchen.</p>
- <div class="doc"><b>So spielt ihr</b><br>Arbeitet in euren Stammgruppen. Für jede Station gibt es <b style="color:var(--gold)">★ Sterne</b>: mehr, wenn es beim ersten Versuch klappt und ihr ohne Hilfen auskommt. Rechnet auf Papier mit der Formelsammlung.<br><br>Pflicht sind die Stationen 1 bis 7 (an der Rechenstation nur die vier Pflichtaufgaben). Bonusaufgaben, das Wichtelquiz und <b>sechs versteckte Geschenke</b> bringen Extra-Sterne. Klickt in der 3D-Ansicht ruhig auch mal auf Dinge, die verdächtig aussehen.</div>
+ <div class="doc"><b>So geht's</b><br>Du arbeitest allein. Für jede Station gibt es <b style="color:var(--gold)">★ Sterne</b>: mehr, wenn es beim ersten Versuch klappt und du ohne Hilfen auskommst. Rechne auf Papier mit der Formelsammlung.<br><br>Pflicht sind die Stationen 1 bis 7 (an der Rechenstation nur die vier Pflichtaufgaben). Bonusaufgaben, das Wichtelquiz und <b>sechs versteckte Geschenke</b> bringen Extra-Sterne. Klick in der 3D-Ansicht ruhig auch mal auf Dinge, die verdächtig aussehen.<br><br><b>Zum Schluss:</b> Unter <b>Urkunde</b> deinen Namen eintragen, <b>PDF erstellen</b> und das PDF im IServ-Klassenordner ablegen.</div>
  <div class="st-list">${Object.entries(ST).map(([k,s])=>{const c=s.done()?'done':(s.req()?'':'lock');return `<button type="button" class="${c}" data-go="${k}"><b>${s.done()?'✓':s.n}</b><span><strong>${s.l}</strong><br><span class="muted">${s.req()?s.s:LOCKMSG[k]}</span></span></button>`}).join('')}</div>
  <div class="row noprint" style="margin-top:28px"><button type="button" data-act="reset" id="rst">Alles zurücksetzen</button></div>`;
 }
@@ -522,15 +522,15 @@ function vDocs(){
 function vProt(){
  const ok=t=>S.tasks[t.id]&&S.tasks[t.id].ok;
  const {s,m}=stars();
- return `<div id="protokoll"><div class="cert"><p class="muted">Urkunde</p><h2>${esc(S.name)||'Euer Team'}</h2><p>hat bei Familie Becker eine Energieberatung kurz vor Weihnachten durchgeführt und erhält den</p><div class="big">★ ${medal()}</div><p><b>${s} von ${m} Sternen</b>, ${S.gifts.length} von ${GIFTS.length} Geschenken gefunden${S.gifts.length===GIFTS.length?' (Bescherung komplett!)':''}</p><p class="muted">Frohe Weihnachten und einen guten Rutsch!</p></div>
- <label class="f noprint" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><span>Namen der Gruppe</span><input id="pname" value="${esc(S.name)}" autocomplete="off"></label>
+ return `<div id="protokoll"><div class="cert"><p class="muted">Urkunde</p><h2>${esc(S.name)||'Dein Name'}</h2><p>hat bei Familie Becker eine Energieberatung kurz vor Weihnachten durchgeführt und erhält den</p><div class="big">★ ${medal()}</div><p><b>${s} von ${m} Sternen</b>, ${S.gifts.length} von ${GIFTS.length} Geschenken gefunden${S.gifts.length===GIFTS.length?' (Bescherung komplett!)':''}</p><p class="muted">Frohe Weihnachten und einen guten Rutsch!</p></div>
+ <label class="f noprint" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><span>Dein Name</span><input id="pname" value="${esc(S.name)}" autocomplete="off"></label>
  <h2>Beratungsprotokoll</h2>
  <p><b>Bearbeitet von:</b> ${esc(S.name)||'…'}<br><b>Objekt:</b> Einfamilienhaus Becker, Marl, Baujahr 1962, Wohnfläche 118,0 m², Keller unbeheizt</p>
  <h3>Aufmaß</h3><table><tbody>${AM.map(f=>{const s=S.am[f.k];return `<tr><td>${f.l}</td><td class="n">${s&&s.ok?esc(s.val)+' '+f.u:'offen'}</td></tr>`}).join('')}<tr><td>Wärmebrücken</td><td>${S.wbok?'Rollladenkästen; Heizkörpernischen; Sockel':'offen'}</td></tr></tbody></table>
  <h3>Berechnungen</h3><table><thead><tr><th>Aufgabe</th><th class="n">Ergebnis</th><th class="n">Versuche</th><th class="n">Hilfen</th></tr></thead><tbody>${T.map(t=>{const s=S.tasks[t.id]||{};return `<tr><td>${t.id}: ${t.t}</td><td class="n">${ok(t)?esc(s.val)+' '+t.u:'offen'}</td><td class="n">${s.tries||0}</td><td class="n">${s.hints||0}</td></tr>`}).join('')}</tbody></table>
  <h3>Wichtelquiz</h3><p>${S.qz.filter((c,i)=>c===QZ[i].c).length} von ${QZ.length} richtig</p>
  <h3>Empfehlungen im Gespräch</h3>${S.talk.length?`<table><tbody>${S.talk.map((c,i)=>`<tr><td>${TALK[i].q}</td><td>${TALK[i].o[c].t} <b>${TALK[i].o[c].ok?'(passend)':'(nicht passend)'}</b></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Noch nicht geführt.</p>'}
- </div><div class="row noprint"><button type="button" class="pri" data-act="print">Drucken</button><button type="button" data-act="copy">Als Text kopieren</button></div><div id="pmsg" class="noprint"></div>`;
+ </div><div class="row noprint"><button type="button" class="pri" data-act="pdf">PDF erstellen</button><button type="button" data-act="copy">Als Text kopieren</button></div><div id="pmsg" class="noprint"></div>`;
 }
 
 const nextOpen=()=>ORDER.find(k=>!ST[k].done()&&ST[k].req())||ORDER.find(k=>!ST[k].done())||null;
@@ -600,10 +600,24 @@ panel.addEventListener('click',e=>{
   case 'wbcheck':{S.wbTries=(S.wbTries||0)+1;const sel=[...panel.querySelectorAll('[data-wb]:checked')].map(i=>i.value);S.wb=sel;const ok=WB.every(([k,,c])=>sel.includes(k)===!!c);S.wbok=ok;save();render();if(!ok)document.getElementById('wbmsg').innerHTML='<div class="fb no">Noch nicht ganz. Achte darauf, welche hellen Stellen Wärmeverluste durch die Hülle zeigen und welche eine andere Ursache haben.</div>';break}
   case 'talkreset':S.talk=[];save();render();break;
   case 'reset':if(b.dataset.sure){S=blank();save();try{location.reload()}catch(e){}cur=null;setTherm(false);render();moveTo(HOME,null)}else{b.dataset.sure=1;b.textContent='Wirklich alles löschen? Nochmal klicken';b.classList.add('pri')}break;
-  case 'print':try{window.print()}catch(err){}document.getElementById('pmsg').innerHTML='<p class="muted">Falls sich kein Druckdialog öffnet: Seite direkt im Browser öffnen oder den Text kopieren.</p>';break;
+  case 'pdf':makePdf();break;
   case 'copy':{const t=document.getElementById('protokoll').innerText;navigator.clipboard.writeText(t).then(()=>{document.getElementById('pmsg').innerHTML='<div class="fb ok">Protokoll kopiert.</div>'}).catch(()=>{document.getElementById('pmsg').innerHTML='<div class="fb no">Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.</div>'});break}
  }
 });
+function loadScript(src){return new Promise((ok,no)=>{if(window.html2pdf)return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function makePdf(){
+ const msg=document.getElementById('pmsg');
+ if(!S.name.trim()){msg.innerHTML='<div class="fb no">Bitte trag zuerst deinen Namen ein.</div>';document.getElementById('pname').focus();return}
+ msg.innerHTML='<p class="muted">PDF wird erstellt …</p>';
+ const root=document.documentElement,old=root.getAttribute('data-theme');
+ try{await loadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
+  root.setAttribute('data-theme','light');
+  const fn='Protokoll_Becker_'+S.name.trim().replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'_')+'.pdf';
+  await html2pdf().set({margin:[12,12,14,12],filename:fn,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',ignoreElements:el=>el.classList&&el.classList.contains('noprint')},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.cert','h3']}}).from(document.getElementById('protokoll')).save();
+  msg.innerHTML=`<div class="fb ok">PDF „${esc(fn)}“ erstellt. Leg es jetzt in den IServ-Klassenordner. Falls kein Download kam: Simulation über die Kursseite im Vollbild öffnen und nochmal versuchen.</div>`}
+ catch(e){msg.innerHTML='<div class="fb no">Das PDF konnte hier nicht erstellt werden. Öffne die Simulation über die Kursseite im Vollbild und versuche es erneut.</div>'}
+ finally{if(old==null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',old)}
+}
 function checkTask(id){
  const t=T.find(x=>x.id===id);const s=S.tasks[id]=S.tasks[id]||{};
  const raw=document.getElementById('i_'+id).value.trim();const x=num(raw);s.val=raw;s.ex={};
@@ -681,7 +695,7 @@ try{
  const sh=new THREE.Shape();sh.moveTo(-hw,0);sh.lineTo(hw,0);sh.lineTo(0,rh);sh.lineTo(-hw,0);
  const gg=new THREE.ExtrudeGeometry(sh,{depth:10,bevelEnabled:false});gg.rotateY(Math.PI/2);gg.translate(-5,top,0);mk(gg,WALL,TW);
  const ang=Math.atan(3.8/4.7),sl=Math.hypot(4.7,3.8)+0.1;
- [1,-1].forEach(sg=>{const r=box(10.8,0.2,sl,0,top+1.9+0.1,sg*2.35,'#7b3a2c','#4b2a8c');r.rotation.x=sg*ang;const sn=box(10.86,0.14,sl-0.12,0,top+2.0+0.14*Math.cos(ang),sg*(2.35+0.14*Math.sin(ang)),'#f4f8fb','#3b2a7a');sn.rotation.x=sg*ang});
+ {const k=3.8/4.7,rc=top+(hw-2.35)*k;[1,-1].forEach(sg=>{const r=box(10.8,0.2,sl,0,rc+0.1*Math.cos(ang),sg*(2.35+0.1*Math.sin(ang)),'#7b3a2c','#4b2a8c');r.rotation.x=sg*ang;const sn=box(10.86,0.14,sl-0.12,0,rc+0.27*Math.cos(ang),sg*(2.35+0.27*Math.sin(ang)),'#f4f8fb','#3b2a7a');sn.rotation.x=sg*ang})}
  box(0.6,1.8,0.6,2,top+3.1,-1.1,'#8b4b3a','#fff3b0');
  // Fenster
  const addWin=(side,u,yc,w,h,o={})=>{const gr=new THREE.Group();
@@ -705,7 +719,7 @@ try{
  const HITM=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});const hit=(gr,w,h,d,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),HITM);m.position.y=y;gr.add(m)};
  const bulbs=[];const COLS=[0xffd36b,0xff4a4a,0x46d17a,0x5aa8ff];
  const bulb=(x,y,z,i,par=scene,r=0.05)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),new THREE.MeshBasicMaterial({color:COLS[i%4]}));m.position.set(x,y,z);m.userData.c=COLS[i%4];par.add(m);bulbs.push(m);return m};
- for(let i=0;i<=24;i++){const x=-5.3+i*0.44,sag=0.14*Math.abs(Math.sin(i*Math.PI/3));bulb(x,top-0.08-sag,hw+0.48,i);bulb(x,top-0.08-sag,-hw-0.48,i+2)}
+ for(let i=0;i<=24;i++){const x=-5.3+i*0.44,sag=0.14*Math.abs(Math.sin(i*Math.PI/3));bulb(x,top-0.52-sag,hw+0.38,i);bulb(x,top-0.52-sag,-hw-0.38,i+2)}
  const pine=(x,z,s,par=scene)=>{const gr=new THREE.Group();gr.position.set(x,0,z);par.add(gr);box(0.25*s,0.6*s,0.25*s,0,0.3*s,0,'#5a3d2a','#241a6e',gr);
   [[1.3,1.4,0.9],[1.05,1.2,1.75],[0.75,1.0,2.5]].forEach(([r,h,y])=>{const c=mk(new THREE.ConeGeometry(r*s,h*s,12),'#1d5a3a','#2b1d7a',gr);c.position.y=y*s});
   const st=new THREE.Mesh(new THREE.OctahedronGeometry(0.2*s,0),new THREE.MeshBasicMaterial({color:0xffd75a}));st.position.y=3.15*s;gr.add(st);
@@ -734,7 +748,7 @@ try{
   box(8,4.6,7,0,2.3,0,'#cdbfae','#b8326e',nb);
   const a2=Math.atan(3/3.9),l2=Math.hypot(3.9,3)+0.1;
   const sh2=new THREE.Shape();sh2.moveTo(-3.5,0);sh2.lineTo(3.5,0);sh2.lineTo(0,3*3.5/3.9);sh2.lineTo(-3.5,0);const g2=new THREE.ExtrudeGeometry(sh2,{depth:8,bevelEnabled:false});g2.rotateY(Math.PI/2);g2.translate(-4,4.6,0);mk(g2,'#cdbfae','#b8326e',nb);
-  [1,-1].forEach(sg=>{const r=box(8.6,0.2,l2,0,4.6+1.5+0.1,sg*1.95,'#4a3430','#ffd23f',nb);r.rotation.x=sg*a2;const sn=box(8.62,0.12,0.5,0,4.6+0.25,sg*3.55,'#f4f8fb','#3b2a7a',nb);sn.rotation.x=sg*a2});
+  {const k2=3/3.9,c2=4.6+(3.5-1.95)*k2;[1,-1].forEach(sg=>{const r=box(8.6,0.2,l2,0,c2+0.1*Math.cos(a2),sg*(1.95+0.1*Math.sin(a2)),'#4a3430','#ffd23f',nb);r.rotation.x=sg*a2;const sn=box(8.62,0.12,0.5,0,4.6+(3.5-3.6)*k2+0.24*Math.cos(a2),sg*(3.6+0.24*Math.sin(a2)),'#f4f8fb','#3b2a7a',nb);sn.rotation.x=sg*a2})}
   [[-2,2.4],[2,2.4]].forEach(([x,y])=>{box(1.2,1.2,0.06,x,y,3.52,'#f2c46a','#3b2a7a',nb)});
   egg(nb,'nachbar')}
  // Schneefall
@@ -750,11 +764,43 @@ try{
   hit(gr,0.5*s,0.45*s,0.5*s,0.18*s);gr.visible=!S.gifts.includes(i);egg(gr,'gift:'+i);giftObj.push(gr);return gr};
  gift(3,-3.6,0,10.5,1.5,scene,'#2a5fa8');gift(4,7.6,0,15.3,1.4);gift(5,-8.9,0,3.2,1.3,scene,'#1d7a4a');
  // Bäume, Bank, Firmenwagen
- const tree=(x,z,s)=>{box(0.3*s,1.6*s,0.3*s,x,0.8*s,z,'#6b4a33','#241a6e');const c=mk(new THREE.IcosahedronGeometry(1.4*s,0),'#d6e0e7','#241a6e');c.position.set(x,2.4*s,z)};
+ const tree=(x,z,s)=>{const gr=new THREE.Group();gr.position.set(x,0,z);scene.add(gr);
+  const tr=mk(new THREE.CylinderGeometry(0.1*s,0.16*s,1.4*s,8),'#5a3d2a','#241a6e',gr);tr.position.y=0.7*s;
+  const mound=mk(new THREE.SphereGeometry(0.9*s,16,8,0,Math.PI*2,0,Math.PI/2),'#f1f5f8','#1b1464',gr);mound.scale.y=0.18;
+  const T=[[1.55,1.3,0.95],[1.3,1.2,1.75],[1.05,1.1,2.5],[0.8,1.0,3.2],[0.5,0.9,3.85]];
+  T.forEach(([r,h,y],i)=>{const c=mk(new THREE.ConeGeometry(r*s,h*s,9),'#21483a','#2b1d7a',gr);c.position.y=y*s;c.rotation.y=i*0.6;
+   const sn=mk(new THREE.ConeGeometry(r*0.82*s,h*0.55*s,9),'#f4f8fb','#3b2a7a',gr);sn.position.y=(y+h*0.24)*s;sn.rotation.y=i*0.6+0.35;
+   for(let j=0;j<5;j++){const a=j*1.257+i,cl=mk(new THREE.SphereGeometry(0.13*s,6,4),'#f7fafc','#3b2a7a',gr);cl.scale.set(1.4,0.45,1);cl.position.set(Math.cos(a)*r*0.78*s,(y-h*0.38)*s,Math.sin(a)*r*0.78*s)}});
+  const tip=mk(new THREE.ConeGeometry(0.12*s,0.25*s,8),'#f4f8fb','#3b2a7a',gr);tip.position.y=4.42*s};
  tree(-9,-3,1.3);tree(-12,-8,1);tree(9,-7,1.2);tree(-4,-10,1.4);
  box(1.8,0.08,0.5,-8,0.5,2.5,'#7a5a3c','#2a1d78');box(1.8,0.5,0.08,-8,0.8,2.25,'#7a5a3c','#2a1d78');box(0.1,0.5,0.4,-8.8,0.25,2.5,'#555','#2a1d78');box(0.1,0.5,0.4,-7.2,0.25,2.5,'#555','#2a1d78');
- box(2.1,1.7,4.6,7,1.25,12.5,'#f2f2f0','#2a1d78');box(2.12,0.25,4.62,7,1.3,12.5,'#c8371e','#2a1d78');box(1.9,0.6,0.05,7,1.75,10.18,'#3c4a58','#2a1d78');
- [[-1,-1.6],[1,-1.6],[-1,1.6],[1,1.6]].forEach(([dx,dz])=>{const w=mk(new THREE.CylinderGeometry(0.38,0.38,0.25,16),'#222','#1b1464');w.rotation.z=Math.PI/2;w.position.set(7+dx,0.38,12.5+dz)});
+ { // Firmenwagen (Front Richtung Haus)
+  const V=new THREE.Group();V.position.set(7,0,12.5);scene.add(V);const TV='#2a1d78';
+  const vb=(w,h,d,x,y,z,c)=>box(w,h,d,x,y,z,c,TV,V);
+  const vg=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c,true));m.position.set(x,y,z);V.add(m);return m};
+  vb(2.0,1.7,3.5,0,1.27,0.55,'#f4f4f2');vb(2.0,1.6,0.6,0,1.22,-1.5,'#f4f4f2');vb(2.0,0.62,0.62,0,0.76,-2.11,'#f4f4f2');
+  {const ws=vb(1.84,0.95,0.06,0,1.62,-1.86,'#26323f');ws.rotation.x=-0.42}
+  {const hd=vb(1.98,0.06,0.5,0,1.09,-2.15,'#eeeeec');hd.rotation.x=0.12}
+  [-1,1].forEach(sd=>{vb(0.03,0.55,0.62,sd*1.0,1.62,-1.42,'#26323f');
+   vb(0.025,0.28,4.95,sd*1.003,0.98,0.0,'#c8371e');vb(0.026,0.05,4.95,sd*1.004,0.8,0.0,'#d9a93a');
+   vb(0.03,1.45,0.03,sd*1.004,1.2,-0.95,'#9a9a9a');vb(0.03,1.45,0.03,sd*1.004,1.2,-0.1,'#9a9a9a');vb(0.05,0.05,0.18,sd*1.02,1.25,-0.3,'#555');
+   {const ma=vb(0.22,0.04,0.04,sd*1.1,1.62,-1.78,'#222');const mm=vb(0.05,0.26,0.16,sd*1.22,1.62,-1.78,'#222')}
+   vg(new THREE.BoxGeometry(0.4,0.15,0.04),'#fff3c4',sd*0.68,0.92,-2.43);
+   vg(new THREE.BoxGeometry(0.16,0.45,0.04),'#ff2a2a',sd*0.88,1.25,2.31);
+   [-1.55,1.45].forEach(z=>{vb(0.05,0.5,1.0,sd*0.98,0.45,z,'#2a2a2a');
+    const w=mk(new THREE.CylinderGeometry(0.38,0.38,0.26,20),'#1c1c1c',TV,V);w.rotation.z=Math.PI/2;w.position.set(sd*0.92,0.38,z);
+    const hc=mk(new THREE.CylinderGeometry(0.2,0.2,0.27,16),'#b9bcc0',TV,V);hc.rotation.z=Math.PI/2;hc.position.set(sd*0.92,0.38,z)});
+  });
+  vb(1.5,0.26,0.04,0,0.72,-2.43,'#2c2c2c');vb(2.06,0.2,0.18,0,0.36,-2.4,'#4a4a4a');vb(2.06,0.18,0.16,0,0.36,2.33,'#4a4a4a');
+  vb(0.02,1.5,0.02,0,1.2,2.31,'#8a8a8a');vb(0.06,0.06,0.12,0.15,1.2,2.34,'#555');
+  [-0.7,0.7].forEach(x=>vb(0.05,0.06,3.3,x,2.16,0.5,'#777'));[-0.6,0.5,1.6].forEach(z=>vb(1.45,0.04,0.05,0,2.2,z,'#777'));
+  vb(1.9,0.08,3.3,0,2.12,0.55,'#f4f8fb');
+  {const c=document.createElement('canvas');c.width=512;c.height=170;const x=c.getContext('2d');x.fillStyle='#f4f4f2';x.fillRect(0,0,512,170);
+   x.fillStyle='#c8371e';x.beginPath();x.moveTo(30,95);x.lineTo(85,45);x.lineTo(140,95);x.closePath();x.fill();x.fillRect(45,95,80,55);x.fillStyle='#f4f4f2';x.fillRect(73,112,24,38);
+   x.fillStyle='#1d2b3a';x.font='bold 42px Arial';x.fillText('Ingenieurbüro',158,82,340);x.font='30px Arial';x.fillStyle='#c8371e';x.fillText('Energieberatung',160,124,340);
+   const tx=new THREE.CanvasTexture(c);
+   [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.8),new THREE.MeshBasicMaterial({map:tx}));p.position.set(sd*1.006,1.55,0.85);p.rotation.y=sd*Math.PI/2;V.add(p);p.userData.mN=p.material;p.userData.mT=mat(TV,true);thermList.push(p)})}
+ }
  // Innenräume
  const P2=Math.PI/2;
  const room=o=>{const gr=new THREE.Group();gr.position.set(...o);scene.add(gr);return gr};
