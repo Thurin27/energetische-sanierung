@@ -17,7 +17,7 @@ Ihr übernehmt als Mitarbeiter:innen des Ingenieurbüros den Vor-Ort-Termin: Vor
 | 6 Rechenstation | U-Werte, Dämmdicke und Energiekennwert berechnen und eintragen |
 | 7 Beratungsgespräch | Die Fragen der Familie fachlich beantworten |
 
-Gerechnet wird **auf Papier mit der [Formelsammlung](../berechnungen/formelsammlung.md)**. In die Simulation tragt ihr nur die Ergebnisse ein (4 signifikante Stellen). Am Ende entsteht ein Beratungsprotokoll.
+Gerechnet wird **auf Papier mit der [Formelsammlung](../berechnungen/formelsammlung.md)**. In die Simulation tragt ihr nur die Ergebnisse ein (4 signifikante Stellen). Am Ende entsteht ein Beratungsprotokoll, das ihr unter **Protokoll** als PDF speichern könnt.
 
 !!! tip "Bedienung"
     Ziehen dreht die Ansicht, die nummerierten Punkte am Haus führen zu den Stationen. Unten in der Leiste geht es mit **Weiter** zur nächsten Station. Auf dem Handy am besten im Vollbild öffnen. Der Fortschritt wird nur in eurem Browser gespeichert.

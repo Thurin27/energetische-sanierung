@@ -105,6 +105,22 @@ a{color:var(--brick)}
 @media(max-width:900px){main{grid-template-columns:1fr;height:auto;min-height:0}.vp{position:sticky;top:0;z-index:3;height:42vh;min-height:250px}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}.tabs{position:sticky;top:max(42vh,250px);z-index:2;background:var(--paper)}#panel{overflow:visible;scroll-margin-top:calc(max(42vh,250px) + 54px)}[id^=a-]{scroll-margin-top:calc(max(42vh,250px) + 62px)}.nav{position:fixed;left:0;right:0;bottom:0;z-index:4;padding-bottom:max(8px,env(safe-area-inset-bottom));box-shadow:0 -4px 14px #0002}body{padding-bottom:76px}.tools{left:8px;bottom:8px;gap:6px}.tools button{min-height:40px;padding:6px 10px;font-size:14px}.legend{top:8px;bottom:auto;right:8px;font-size:12px}.legend i{width:110px}header{padding:10px 14px}.steps li{font-size:12px;padding:3px 8px}}
 @media(max-width:600px){label.f{grid-template-columns:minmax(0,1fr) 96px 2.6em}.hs span{display:none}.hs{padding:5px}.hs.pt span{display:inline;font-size:13px}.hs.pt{padding:4px 10px 4px 4px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.mg{position:fixed;inset:0;z-index:50;background:#0b1015e6;display:flex;align-items:center;justify-content:center;padding:12px}
+.mg[hidden]{display:none}
+.mgbox{border-radius:22px;padding:16px 16px 18px;width:min(420px,100%);max-height:100%;overflow:auto;box-shadow:0 20px 60px #000a;position:relative}
+.mgbox.van{background:#1d1f2b;color:#e9ecff;border:3px solid #3a3f5c}
+.mgbox.gb{background:#c9c7bd;color:#2a2a2a;border-radius:18px 18px 60px 18px}
+.mghead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.mghead b{font-size:18px}.mghead button{min-height:40px;border:0;background:#0003;color:inherit;font-size:20px;padding:4px 12px}
+.mgscreen{display:block;width:100%;height:auto;border-radius:8px;touch-action:none;image-rendering:pixelated;cursor:pointer}
+.gb .mgscreen{border:14px solid #5a5d6a;border-radius:10px 10px 30px 10px}
+.mgbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+.mgctl{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.mgctl button{min-width:64px;min-height:52px;font-size:22px;border-radius:50%;border:0;background:#3a3f5c;color:#fff}
+.gb .mgctl button{background:#8a1a3a;color:#fff}
+.mgres{margin-top:10px;text-align:center}.mgres .st3{font-size:30px;color:#d9a93a;letter-spacing:4px}
+.mglogo{text-align:center;font:italic 700 14px/1 Arial,sans-serif;color:#2b2e8c;margin-top:8px;letter-spacing:1px}
 @media print{header,.vp,.tabs,.nav,.noprint{display:none!important}main{display:block;height:auto}aside{border:0}#panel{overflow:visible;padding:0}body{background:#fff;color:#000}}
 </style>
 </head>
@@ -137,6 +153,7 @@ a{color:var(--brick)}
     <nav class="nav noprint" id="nav" aria-label="Stationen"></nav>
   </aside>
 </main>
+<div class="mg" id="mg" hidden><div class="mgbox" id="mgbox"><div class="mghead"><b id="mgt"></b><button type="button" id="mgx" aria-label="Schließen">×</button></div><canvas class="mgscreen" id="mgc"></canvas><div class="mgbar"><span id="mgscore"></span><span id="mgtime"></span></div><div class="mgctl" id="mgctl"></div><div class="mgres" id="mgres"></div><div class="mglogo" id="mglogo"></div></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
@@ -155,7 +172,7 @@ const FS='../../berechnungen/formelsammlung/';
 
 /* ================= Zustand ================= */
 const KEY='becker-xmas-v1';
-const blank=()=>({asked:[],vg:false,am:{},amTries:{},wb:[],wbok:false,wbTries:0,tasks:{},talk:[],qz:[],gifts:[],name:'',therm:false});
+const blank=()=>({asked:[],vg:false,am:{},amTries:{},wb:[],wbok:false,wbTries:0,tasks:{},talk:[],qz:[],gifts:[],mg:{},gbFound:false,name:'',therm:false});
 let S=blank();
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(blank(),JSON.parse(r))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -281,6 +298,7 @@ function stars(){
  TALK.forEach((q,i)=>{m+=2;if(S.talk[i]!=null&&q.o[S.talk[i]].ok)s+=2});
  QZ.forEach((q,i)=>{m+=1;if(S.qz[i]===q.c)s+=1});
  m+=GIFTS.length+3;s+=S.gifts.length+(S.gifts.length===GIFTS.length?3:0);
+ m+=6;s+=(S.mg.van||0)+(S.mg.gb||0);
  return {s,m};
 }
 const medal=()=>{const {s,m}=stars(),r=s/m;return r>=0.85?'Goldener Energiestern':r>=0.65?'Silberner Energiestern':'Strohstern (auch sehr schön)'};
@@ -325,7 +343,7 @@ function steps(){scoreBar();
 function overview(){
  return `<h2>Letzter Termin vor Weihnachten</h2>
  <p>Samstag vor dem 4. Advent, im Ingenieurbüro brennt schon die Weihnachtsbeleuchtung. Da ruft <b>Familie Becker</b> an: Sie haben das Haus von Ankes Eltern geerbt (Baujahr 1962, Marl) und wollen im neuen Jahr sanieren. Ob du nicht noch schnell vorbeikommen kannst? Es gibt auch Plätzchen.</p>
- <div class="doc"><b>So spielt ihr</b><br>Arbeitet in euren Stammgruppen. Für jede Station gibt es <b style="color:var(--gold)">★ Sterne</b>: mehr, wenn es beim ersten Versuch klappt und ihr ohne Hilfen auskommt. Rechnet auf Papier mit der Formelsammlung.<br><br>Pflicht sind die Stationen 1 bis 7 (an der Rechenstation nur die vier Pflichtaufgaben). Bonusaufgaben, das Wichtelquiz und <b>sechs versteckte Geschenke</b> bringen Extra-Sterne. Klickt in der 3D-Ansicht ruhig auch mal auf Dinge, die verdächtig aussehen.</div>
+ <div class="doc"><b>So geht's</b><br>Du arbeitest allein. Für jede Station gibt es <b style="color:var(--gold)">★ Sterne</b>: mehr, wenn es beim ersten Versuch klappt und du ohne Hilfen auskommst. Rechne auf Papier mit der Formelsammlung.<br><br>Pflicht sind die Stationen 1 bis 7 (an der Rechenstation nur die vier Pflichtaufgaben). Bonusaufgaben, das Wichtelquiz und <b>sechs versteckte Geschenke</b> bringen Extra-Sterne. Klick in der 3D-Ansicht ruhig auch mal auf Dinge, die verdächtig aussehen. Außerdem warten <b>zwei Minispiele</b> mit bis zu je drei Sternen auf dich, eines davon gut versteckt.<br><br><b>Zum Schluss:</b> Unter <b>Urkunde</b> deinen Namen eintragen, <b>PDF erstellen</b> und das PDF im IServ-Klassenordner ablegen.</div>
  <div class="st-list">${Object.entries(ST).map(([k,s])=>{const c=s.done()?'done':(s.req()?'':'lock');return `<button type="button" class="${c}" data-go="${k}"><b>${s.done()?'✓':s.n}</b><span><strong>${s.l}</strong><br><span class="muted">${s.req()?s.s:LOCKMSG[k]}</span></span></button>`}).join('')}</div>
  <div class="row noprint" style="margin-top:28px"><button type="button" data-act="reset" id="rst">Alles zurücksetzen</button></div>`;
 }
@@ -430,7 +448,7 @@ function plateSVG(){
 function vHeizung(){
  return `<h2>Heizungsraum</h2>
  <p>Im Heizungsraum steht der Gaskessel. Neben dem Kessel hängt das letzte Messprotokoll des Schornsteinfegers. Nimm die Kesseldaten vom Typenschild auf.</p>
- <p class="muted">In der 3D-Ansicht kannst du Typenschild und Protokoll anklicken.</p><div class="svgbox" id="a-hz">${plateSVG()}</div>${fields('heizung')}`;
+ <p class="muted">In der 3D-Ansicht kannst du Typenschild und Protokoll anklicken.</p><div class="svgbox" id="a-hz">${plateSVG()}</div>${fields('heizung')}${S.gbFound?`<div class="doc"><b>Fundstück: Taschenkonsole</b><br>Bestes Ergebnis: ${'★'.repeat(S.mg.gb||0)||'noch keins'}<div class="row"><button type="button" data-act="mg-gb">Taschenkonsole spielen</button></div></div>`:''}`;
 }
 
 function vThermo(){
@@ -446,7 +464,7 @@ function vBuero(){
  return `<h2>Rechenstation im Firmenwagen</h2>
  <p><b>Pflicht:</b> A1, A2, A4 und A6. <b>Bonus</b> für Extra-Sterne: A3 und A5. Rechne die Aufgaben auf Papier mit der <a href="${FS}" target="_blank" rel="noopener">Formelsammlung</a> und den Anlagen (Reiter <b>Unterlagen</b>). Trag hier deine Ergebnisse ein, gerundet auf 4 signifikante Stellen.</p>
  ${T.map(task).join('')}
- ${tasksDone()?'<div class="fb ok">Alle Pflichtaufgaben gelöst. Das Beratungsgespräch auf der Gartenbank ist freigeschaltet.</div><div class="row"><button type="button" class="pri" data-go="gespraech">Zum Beratungsgespräch</button></div>':''}`;
+ ${tasksDone()?`<div class="doc"><b>Kurze Pause im Firmenwagen (freiwillig)</b><br>Auf dem Beifahrersitz liegt die Spielkonsole des Kollegen. Ein Spiel „Fossilfrei liefern“ bringt bis zu drei Sterne. Bestes Ergebnis: ${'★'.repeat(S.mg.van||0)||'noch keins'}<div class="row"><button type="button" data-act="mg-van">Konsole spielen</button></div></div>`:''}${tasksDone()?'<div class="fb ok">Alle Pflichtaufgaben gelöst. Das Beratungsgespräch auf der Gartenbank ist freigeschaltet.</div><div class="row"><button type="button" class="pri" data-go="gespraech">Zum Beratungsgespräch</button></div>':''}`;
 }
 function task(t){
  const s=S.tasks[t.id]||{};const hl=hint[t.id]||s.hints||0;
@@ -522,15 +540,16 @@ function vDocs(){
 function vProt(){
  const ok=t=>S.tasks[t.id]&&S.tasks[t.id].ok;
  const {s,m}=stars();
- return `<div id="protokoll"><div class="cert"><p class="muted">Urkunde</p><h2>${esc(S.name)||'Euer Team'}</h2><p>hat bei Familie Becker eine Energieberatung kurz vor Weihnachten durchgeführt und erhält den</p><div class="big">★ ${medal()}</div><p><b>${s} von ${m} Sternen</b>, ${S.gifts.length} von ${GIFTS.length} Geschenken gefunden${S.gifts.length===GIFTS.length?' (Bescherung komplett!)':''}</p><p class="muted">Frohe Weihnachten und einen guten Rutsch!</p></div>
- <label class="f noprint" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><span>Namen der Gruppe</span><input id="pname" value="${esc(S.name)}" autocomplete="off"></label>
+ return `<div id="protokoll"><div class="cert"><p class="muted">Urkunde</p><h2>${esc(S.name)||'Dein Name'}</h2><p>hat bei Familie Becker eine Energieberatung kurz vor Weihnachten durchgeführt und erhält den</p><div class="big">★ ${medal()}</div><p><b>${s} von ${m} Sternen</b>, ${S.gifts.length} von ${GIFTS.length} Geschenken gefunden${S.gifts.length===GIFTS.length?' (Bescherung komplett!)':''}</p><p class="muted">Frohe Weihnachten und einen guten Rutsch!</p></div>
+ <label class="f noprint" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><span>Dein Name</span><input id="pname" value="${esc(S.name)}" autocomplete="off"></label>
  <h2>Beratungsprotokoll</h2>
  <p><b>Bearbeitet von:</b> ${esc(S.name)||'…'}<br><b>Objekt:</b> Einfamilienhaus Becker, Marl, Baujahr 1962, Wohnfläche 118,0 m², Keller unbeheizt</p>
  <h3>Aufmaß</h3><table><tbody>${AM.map(f=>{const s=S.am[f.k];return `<tr><td>${f.l}</td><td class="n">${s&&s.ok?esc(s.val)+' '+f.u:'offen'}</td></tr>`}).join('')}<tr><td>Wärmebrücken</td><td>${S.wbok?'Rollladenkästen; Heizkörpernischen; Sockel':'offen'}</td></tr></tbody></table>
  <h3>Berechnungen</h3><table><thead><tr><th>Aufgabe</th><th class="n">Ergebnis</th><th class="n">Versuche</th><th class="n">Hilfen</th></tr></thead><tbody>${T.map(t=>{const s=S.tasks[t.id]||{};return `<tr><td>${t.id}: ${t.t}</td><td class="n">${ok(t)?esc(s.val)+' '+t.u:'offen'}</td><td class="n">${s.tries||0}</td><td class="n">${s.hints||0}</td></tr>`}).join('')}</tbody></table>
+ <h3>Minispiele</h3><p>Fossilfrei liefern: ${S.mg.van?S.mg.van+' von 3 Sternen':'nicht gespielt'}; Taschenkonsole: ${S.mg.gb?S.mg.gb+' von 3 Sternen':(S.gbFound?'nicht gespielt':'nicht gefunden')}</p>
  <h3>Wichtelquiz</h3><p>${S.qz.filter((c,i)=>c===QZ[i].c).length} von ${QZ.length} richtig</p>
  <h3>Empfehlungen im Gespräch</h3>${S.talk.length?`<table><tbody>${S.talk.map((c,i)=>`<tr><td>${TALK[i].q}</td><td>${TALK[i].o[c].t} <b>${TALK[i].o[c].ok?'(passend)':'(nicht passend)'}</b></td></tr>`).join('')}</tbody></table>`:'<p class="muted">Noch nicht geführt.</p>'}
- </div><div class="row noprint"><button type="button" class="pri" data-act="print">Drucken</button><button type="button" data-act="copy">Als Text kopieren</button></div><div id="pmsg" class="noprint"></div>`;
+ </div><div class="row noprint"><button type="button" class="pri" data-act="pdf">PDF erstellen</button><button type="button" data-act="copy">Als Text kopieren</button></div><div id="pmsg" class="noprint"></div>`;
 }
 
 const nextOpen=()=>ORDER.find(k=>!ST[k].done()&&ST[k].req())||ORDER.find(k=>!ST[k].done())||null;
@@ -600,10 +619,26 @@ panel.addEventListener('click',e=>{
   case 'wbcheck':{S.wbTries=(S.wbTries||0)+1;const sel=[...panel.querySelectorAll('[data-wb]:checked')].map(i=>i.value);S.wb=sel;const ok=WB.every(([k,,c])=>sel.includes(k)===!!c);S.wbok=ok;save();render();if(!ok)document.getElementById('wbmsg').innerHTML='<div class="fb no">Noch nicht ganz. Achte darauf, welche hellen Stellen Wärmeverluste durch die Hülle zeigen und welche eine andere Ursache haben.</div>';break}
   case 'talkreset':S.talk=[];save();render();break;
   case 'reset':if(b.dataset.sure){S=blank();save();try{location.reload()}catch(e){}cur=null;setTherm(false);render();moveTo(HOME,null)}else{b.dataset.sure=1;b.textContent='Wirklich alles löschen? Nochmal klicken';b.classList.add('pri')}break;
-  case 'print':try{window.print()}catch(err){}document.getElementById('pmsg').innerHTML='<p class="muted">Falls sich kein Druckdialog öffnet: Seite direkt im Browser öffnen oder den Text kopieren.</p>';break;
+  case 'pdf':makePdf();break;
+  case 'mg-van':openGame('van');break;
+  case 'mg-gb':openGame('gb');break;
   case 'copy':{const t=document.getElementById('protokoll').innerText;navigator.clipboard.writeText(t).then(()=>{document.getElementById('pmsg').innerHTML='<div class="fb ok">Protokoll kopiert.</div>'}).catch(()=>{document.getElementById('pmsg').innerHTML='<div class="fb no">Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.</div>'});break}
  }
 });
+function loadScript(src){return new Promise((ok,no)=>{if(window.html2pdf)return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function makePdf(){
+ const msg=document.getElementById('pmsg');
+ if(!S.name.trim()){msg.innerHTML='<div class="fb no">Bitte trag zuerst deinen Namen ein.</div>';document.getElementById('pname').focus();return}
+ msg.innerHTML='<p class="muted">PDF wird erstellt …</p>';
+ const root=document.documentElement,old=root.getAttribute('data-theme');
+ try{await loadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
+  root.setAttribute('data-theme','light');
+  const fn='Protokoll_Becker_'+S.name.trim().replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'_')+'.pdf';
+  await html2pdf().set({margin:[12,12,14,12],filename:fn,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',ignoreElements:el=>el.classList&&el.classList.contains('noprint')},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.cert','h3']}}).from(document.getElementById('protokoll')).save();
+  msg.innerHTML=`<div class="fb ok">PDF „${esc(fn)}“ erstellt. Leg es jetzt in den IServ-Klassenordner. Falls kein Download kam: Simulation über die Kursseite im Vollbild öffnen und nochmal versuchen.</div>`}
+ catch(e){msg.innerHTML='<div class="fb no">Das PDF konnte hier nicht erstellt werden. Öffne die Simulation über die Kursseite im Vollbild und versuche es erneut.</div>'}
+ finally{if(old==null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',old)}
+}
 function checkTask(id){
  const t=T.find(x=>x.id===id);const s=S.tasks[id]=S.tasks[id]||{};
  const raw=document.getElementById('i_'+id).value.trim();const x=num(raw);s.val=raw;s.ex={};
@@ -618,6 +653,67 @@ function checkTask(id){
  save();render();const el=document.getElementById('t_'+id);if(el)el.scrollIntoView({block:'nearest'});
 }
 
+/* ================= Minispiele ================= */
+const MG={
+ van:{t:'Fossilfrei liefern',logo:'LIEFERDIENST 3000',W:360,H:480,dur:40,thr:[1,12,22],
+  help:'Fang mit dem Schlitten die Geschenke. Sterne zählen dreifach. Kohle gibt Punktabzug: Wir liefern fossilfrei!'},
+ gb:{t:'Wärmelecks stopfen',logo:'THERMO BOY',W:160,H:144,dur:30,thr:[1,12,20],
+  help:'Tippe auf die Wärmelecks am Haus, bevor sie verschwinden. Aber Vorsicht: Den Weihnachtsmann nicht antippen!'}
+};
+let G=null;
+const mgEl=id=>document.getElementById(id);
+function starsFor(k,sc){const t=MG[k].thr;return sc>=t[2]?3:sc>=t[1]?2:sc>=t[0]?1:0}
+function openGame(k){
+ const M=MG[k],cv=mgEl('mgc');mgEl('mg').hidden=false;mgEl('mgbox').className='mgbox '+k;mgEl('mgt').textContent=M.t;mgEl('mglogo').textContent=M.logo;
+ cv.width=M.W;cv.height=M.H;mgEl('mgres').innerHTML=`<p>${M.help}</p><button type="button" class="pri" id="mgstart">Start</button>`;
+ mgEl('mgctl').innerHTML=k==='van'?'<button type="button" id="mgl" aria-label="Links">◀</button><button type="button" id="mgr" aria-label="Rechts">▶</button>':'';
+ mgEl('mgscore').textContent='';mgEl('mgtime').textContent='';
+ G={k,run:false,score:0,t0:0,items:[],x:M.W/2,dir:0,last:0,spawn:0};draw0();
+ mgEl('mgstart').onclick=()=>startGame();
+ if(k==='van'){const hold=(id,d)=>{const b=mgEl(id);b.onpointerdown=e=>{e.preventDefault();G.dir=d};b.onpointerup=b.onpointerleave=()=>{if(G.dir===d)G.dir=0}};hold('mgl',-1);hold('mgr',1)}
+}
+function closeGame(){if(G)G.run=false;G=null;mgEl('mg').hidden=true;render()}
+mgEl('mgx').onclick=closeGame;
+document.addEventListener('keydown',e=>{if(!G)return;if(e.key==='Escape')closeGame();if(G.k==='van'){if(e.key==='ArrowLeft')G.dir=-1;if(e.key==='ArrowRight')G.dir=1}});
+document.addEventListener('keyup',e=>{if(G&&G.k==='van'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))G.dir=0});
+const cvPos=e=>{const cv=mgEl('mgc'),r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]};
+mgEl('mgc').addEventListener('pointermove',e=>{if(G&&G.k==='van'&&G.run&&(e.buttons||e.pointerType==='mouse'))G.x=cvPos(e)[0]});
+mgEl('mgc').addEventListener('pointerdown',e=>{if(!G||!G.run)return;const [x,y]=cvPos(e);if(G.k==='van'){G.x=x;return}
+ const hit=G.items.find(it=>!it.done&&Math.abs(x-it.x)<14&&Math.abs(y-it.y)<14);if(hit){hit.done=performance.now();if(hit.santa){G.score-=2;hit.txt='-2'}else{G.score+=1;hit.txt='+1'}}});
+function startGame(){G.run=true;G.score=0;G.items=[];G.t0=performance.now();G.last=G.t0;G.spawn=0;mgEl('mgres').innerHTML='';requestAnimationFrame(tick)}
+function endGame(){G.run=false;const st=starsFor(G.k,G.score),best=Math.max(S.mg[G.k]||0,st);S.mg[G.k]=best;save();scoreBar();
+ mgEl('mgres').innerHTML=`<div class="st3">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${G.score} Punkte. ${st===3?'Spitze!':st===2?'Gut gemacht!':st===1?'Da geht noch was.':'Leider kein Stern.'} Bestes Ergebnis: ${best} von 3 Sternen.</p><div class="row" style="justify-content:center"><button type="button" class="pri" id="mgagain">Nochmal</button><button type="button" id="mgclose">Weiter</button></div>`;
+ mgEl('mgagain').onclick=()=>startGame();mgEl('mgclose').onclick=closeGame}
+function tick(now){if(!G||!G.run)return;const M=MG[G.k],dt=Math.min(0.05,(now-G.last)/1000),el=(now-G.t0)/1000;G.last=now;
+ if(el>=M.dur){draw(now,el);endGame();return}
+ (G.k==='van'?stepVan:stepGb)(dt,el,now);draw(now,el);
+ mgEl('mgscore').textContent='Punkte: '+G.score;mgEl('mgtime').textContent=Math.ceil(M.dur-el)+' s';requestAnimationFrame(tick)}
+function stepVan(dt,el){const M=MG.van;G.x=Math.max(30,Math.min(M.W-30,G.x+G.dir*260*dt));const sp=1+el/M.dur*1.2;
+ G.spawn-=dt;if(G.spawn<=0){G.spawn=0.62/sp;const r=Math.random();G.items.push({x:20+Math.random()*(M.W-40),y:-14,v:(110+Math.random()*60)*sp,type:r<0.08?'star':r<0.36?'coal':'gift'})}
+ G.items.forEach(it=>{it.y+=it.v*dt;if(!it.done&&it.y>M.H-46&&it.y<M.H-18&&Math.abs(it.x-G.x)<34){it.done=1;G.score+=it.type==='gift'?1:it.type==='star'?3:-2}});
+ G.items=G.items.filter(it=>!it.done&&it.y<M.H+20)}
+const GBS=[[38,62],[80,62],[122,62],[38,92],[80,92],[122,92],[38,122],[80,122],[122,122]];
+function stepGb(dt,el,now){const sp=1+el/MG.gb.dur*0.9;G.spawn-=dt;
+ if(G.spawn<=0){G.spawn=0.78/sp;const free=GBS.filter(p=>!G.items.some(it=>!it.done&&it.x===p[0]&&it.y===p[1]));if(free.length){const p=free[Math.floor(Math.random()*free.length)];G.items.push({x:p[0],y:p[1],t:now,life:(1300-el*15)/sp,santa:Math.random()<0.16})}}
+ G.items=G.items.filter(it=>it.done?now-it.done<400:now-it.t<it.life)}
+function draw0(){const c=mgEl('mgc').getContext('2d'),M=MG[G.k];if(G.k==='van'){c.fillStyle='#0f1330';c.fillRect(0,0,M.W,M.H)}else{c.fillStyle='#9bbc0f';c.fillRect(0,0,M.W,M.H)}draw(performance.now(),0)}
+function draw(now,el){const c=mgEl('mgc').getContext('2d'),M=MG[G.k];
+ if(G.k==='van'){const g=c.createLinearGradient(0,0,0,M.H);g.addColorStop(0,'#0f1330');g.addColorStop(1,'#2a2f66');c.fillStyle=g;c.fillRect(0,0,M.W,M.H);
+  c.fillStyle='#ffffff55';for(let i=0;i<40;i++){const x=(i*97+now*0.01*(1+i%3))%M.W,y=(i*53+now*0.03*(1+i%4))%M.H;c.fillRect(x,y,2,2)}
+  c.fillStyle='#eef3f7';c.fillRect(0,M.H-14,M.W,14);
+  G.items.forEach(it=>{if(it.type==='gift'){c.fillStyle='#e23a3a';c.fillRect(it.x-11,it.y-11,22,22);c.fillStyle='#ffd35a';c.fillRect(it.x-2,it.y-11,4,22);c.fillRect(it.x-11,it.y-2,22,4)}
+   else if(it.type==='coal'){c.fillStyle='#1a1a1a';c.beginPath();c.arc(it.x,it.y,11,0,7);c.fill();c.fillStyle='#555';c.fillRect(it.x-4,it.y-5,3,3)}
+   else{c.fillStyle='#ffd35a';c.beginPath();for(let i=0;i<10;i++){const r=i%2?6:14,a=i*Math.PI/5-Math.PI/2;c.lineTo(it.x+Math.cos(a)*r,it.y+Math.sin(a)*r)}c.fill()}});
+  const x=G.x,y=M.H-32;c.fillStyle='#c8371e';c.fillRect(x-30,y-14,56,18);c.fillRect(x+16,y-26,10,14);c.fillStyle='#ffd35a';c.fillRect(x-34,y+6,66,3);c.fillRect(x-34,y+1,3,8);c.fillRect(x+29,y-2,3,11);
+  c.fillStyle='#7a4b2a';c.fillRect(x-22,y-24,26,12);c.fillStyle='#e23a3a';c.fillRect(x-20,y-34,10,10);c.fillStyle='#46d17a';c.fillRect(x-8,y-32,10,8)}
+ else{const P=['#0f380f','#306230','#8bac0f','#9bbc0f'];c.fillStyle=P[3];c.fillRect(0,0,M.W,M.H);
+  c.fillStyle=P[2];c.fillRect(0,134,M.W,10);c.fillStyle=P[1];c.fillRect(14,44,132,94);c.fillStyle=P[0];c.beginPath();c.moveTo(6,46);c.lineTo(80,10);c.lineTo(154,46);c.fill();
+  c.fillStyle=P[3];c.fillRect(20,42,120,3);c.fillRect(104,14,10,20);
+  GBS.forEach(([x,y])=>{c.fillStyle=P[2];c.fillRect(x-11,y-10,22,20);c.fillStyle=P[1];c.fillRect(x-1,y-10,2,20)});
+  G.items.forEach(it=>{if(it.done){c.fillStyle=P[0];c.font='bold 10px monospace';c.fillText(it.txt,it.x-7,it.y-12+(now-it.done)/-40);return}
+   const k=1-(now-it.t)/it.life;if(it.santa){c.fillStyle=P[0];c.beginPath();c.moveTo(it.x-8,it.y+4);c.lineTo(it.x+8,it.y+4);c.lineTo(it.x+2,it.y-10);c.fill();c.fillStyle=P[3];c.fillRect(it.x-9,it.y+3,18,4);c.beginPath();c.arc(it.x+3,it.y-10,3,0,7);c.fill()}
+   else{c.strokeStyle=P[0];c.lineWidth=2;for(let j=-1;j<=1;j++){c.beginPath();for(let s=0;s<=10;s++){const yy=it.y+8-s*1.8*(0.6+k*0.4),xx=it.x+j*6+Math.sin(s*0.9+now/90)*2;s?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.stroke()}}});
+  c.fillStyle=P[0];c.font='bold 9px monospace';c.fillText('PKT '+G.score,4,10);c.fillText(Math.max(0,Math.ceil(MG.gb.dur-el))+'s',130,10)}}
 let toastT=null;
 function toast(h){const t=document.getElementById('toast');document.getElementById('toastT').innerHTML=h;t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>{t.style.display='none'},9000)}
 document.getElementById('toastX').addEventListener('click',()=>{document.getElementById('toast').style.display='none'});
@@ -681,7 +777,7 @@ try{
  const sh=new THREE.Shape();sh.moveTo(-hw,0);sh.lineTo(hw,0);sh.lineTo(0,rh);sh.lineTo(-hw,0);
  const gg=new THREE.ExtrudeGeometry(sh,{depth:10,bevelEnabled:false});gg.rotateY(Math.PI/2);gg.translate(-5,top,0);mk(gg,WALL,TW);
  const ang=Math.atan(3.8/4.7),sl=Math.hypot(4.7,3.8)+0.1;
- [1,-1].forEach(sg=>{const r=box(10.8,0.2,sl,0,top+1.9+0.1,sg*2.35,'#7b3a2c','#4b2a8c');r.rotation.x=sg*ang;const sn=box(10.86,0.14,sl-0.12,0,top+2.0+0.14*Math.cos(ang),sg*(2.35+0.14*Math.sin(ang)),'#f4f8fb','#3b2a7a');sn.rotation.x=sg*ang});
+ {const k=3.8/4.7,rc=top+(hw-2.35)*k;[1,-1].forEach(sg=>{const r=box(10.8,0.2,sl,0,rc+0.1*Math.cos(ang),sg*(2.35+0.1*Math.sin(ang)),'#7b3a2c','#4b2a8c');r.rotation.x=sg*ang;const sn=box(10.86,0.14,sl-0.12,0,rc+0.27*Math.cos(ang),sg*(2.35+0.27*Math.sin(ang)),'#f4f8fb','#3b2a7a');sn.rotation.x=sg*ang})}
  box(0.6,1.8,0.6,2,top+3.1,-1.1,'#8b4b3a','#fff3b0');
  // Fenster
  const addWin=(side,u,yc,w,h,o={})=>{const gr=new THREE.Group();
@@ -705,7 +801,7 @@ try{
  const HITM=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false});const hit=(gr,w,h,d,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),HITM);m.position.y=y;gr.add(m)};
  const bulbs=[];const COLS=[0xffd36b,0xff4a4a,0x46d17a,0x5aa8ff];
  const bulb=(x,y,z,i,par=scene,r=0.05)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),new THREE.MeshBasicMaterial({color:COLS[i%4]}));m.position.set(x,y,z);m.userData.c=COLS[i%4];par.add(m);bulbs.push(m);return m};
- for(let i=0;i<=24;i++){const x=-5.3+i*0.44,sag=0.14*Math.abs(Math.sin(i*Math.PI/3));bulb(x,top-0.08-sag,hw+0.48,i);bulb(x,top-0.08-sag,-hw-0.48,i+2)}
+ for(let i=0;i<=24;i++){const x=-5.3+i*0.44,sag=0.14*Math.abs(Math.sin(i*Math.PI/3));bulb(x,top-0.52-sag,hw+0.38,i);bulb(x,top-0.52-sag,-hw-0.38,i+2)}
  const pine=(x,z,s,par=scene)=>{const gr=new THREE.Group();gr.position.set(x,0,z);par.add(gr);box(0.25*s,0.6*s,0.25*s,0,0.3*s,0,'#5a3d2a','#241a6e',gr);
   [[1.3,1.4,0.9],[1.05,1.2,1.75],[0.75,1.0,2.5]].forEach(([r,h,y])=>{const c=mk(new THREE.ConeGeometry(r*s,h*s,12),'#1d5a3a','#2b1d7a',gr);c.position.y=y*s});
   const st=new THREE.Mesh(new THREE.OctahedronGeometry(0.2*s,0),new THREE.MeshBasicMaterial({color:0xffd75a}));st.position.y=3.15*s;gr.add(st);
@@ -734,7 +830,7 @@ try{
   box(8,4.6,7,0,2.3,0,'#cdbfae','#b8326e',nb);
   const a2=Math.atan(3/3.9),l2=Math.hypot(3.9,3)+0.1;
   const sh2=new THREE.Shape();sh2.moveTo(-3.5,0);sh2.lineTo(3.5,0);sh2.lineTo(0,3*3.5/3.9);sh2.lineTo(-3.5,0);const g2=new THREE.ExtrudeGeometry(sh2,{depth:8,bevelEnabled:false});g2.rotateY(Math.PI/2);g2.translate(-4,4.6,0);mk(g2,'#cdbfae','#b8326e',nb);
-  [1,-1].forEach(sg=>{const r=box(8.6,0.2,l2,0,4.6+1.5+0.1,sg*1.95,'#4a3430','#ffd23f',nb);r.rotation.x=sg*a2;const sn=box(8.62,0.12,0.5,0,4.6+0.25,sg*3.55,'#f4f8fb','#3b2a7a',nb);sn.rotation.x=sg*a2});
+  {const k2=3/3.9,c2=4.6+(3.5-1.95)*k2;[1,-1].forEach(sg=>{const r=box(8.6,0.2,l2,0,c2+0.1*Math.cos(a2),sg*(1.95+0.1*Math.sin(a2)),'#4a3430','#ffd23f',nb);r.rotation.x=sg*a2;const sn=box(8.62,0.12,0.5,0,4.6+(3.5-3.6)*k2+0.24*Math.cos(a2),sg*(3.6+0.24*Math.sin(a2)),'#f4f8fb','#3b2a7a',nb);sn.rotation.x=sg*a2})}
   [[-2,2.4],[2,2.4]].forEach(([x,y])=>{box(1.2,1.2,0.06,x,y,3.52,'#f2c46a','#3b2a7a',nb)});
   egg(nb,'nachbar')}
  // Schneefall
@@ -750,11 +846,43 @@ try{
   hit(gr,0.5*s,0.45*s,0.5*s,0.18*s);gr.visible=!S.gifts.includes(i);egg(gr,'gift:'+i);giftObj.push(gr);return gr};
  gift(3,-3.6,0,10.5,1.5,scene,'#2a5fa8');gift(4,7.6,0,15.3,1.4);gift(5,-8.9,0,3.2,1.3,scene,'#1d7a4a');
  // Bäume, Bank, Firmenwagen
- const tree=(x,z,s)=>{box(0.3*s,1.6*s,0.3*s,x,0.8*s,z,'#6b4a33','#241a6e');const c=mk(new THREE.IcosahedronGeometry(1.4*s,0),'#d6e0e7','#241a6e');c.position.set(x,2.4*s,z)};
+ const tree=(x,z,s)=>{const gr=new THREE.Group();gr.position.set(x,0,z);scene.add(gr);
+  const tr=mk(new THREE.CylinderGeometry(0.1*s,0.16*s,1.4*s,8),'#5a3d2a','#241a6e',gr);tr.position.y=0.7*s;
+  const mound=mk(new THREE.SphereGeometry(0.9*s,16,8,0,Math.PI*2,0,Math.PI/2),'#f1f5f8','#1b1464',gr);mound.scale.y=0.18;
+  const T=[[1.55,1.3,0.95],[1.3,1.2,1.75],[1.05,1.1,2.5],[0.8,1.0,3.2],[0.5,0.9,3.85]];
+  T.forEach(([r,h,y],i)=>{const c=mk(new THREE.ConeGeometry(r*s,h*s,9),'#21483a','#2b1d7a',gr);c.position.y=y*s;c.rotation.y=i*0.6;
+   const sn=mk(new THREE.ConeGeometry(r*0.82*s,h*0.55*s,9),'#f4f8fb','#3b2a7a',gr);sn.position.y=(y+h*0.24)*s;sn.rotation.y=i*0.6+0.35;
+   for(let j=0;j<5;j++){const a=j*1.257+i,cl=mk(new THREE.SphereGeometry(0.13*s,6,4),'#f7fafc','#3b2a7a',gr);cl.scale.set(1.4,0.45,1);cl.position.set(Math.cos(a)*r*0.78*s,(y-h*0.38)*s,Math.sin(a)*r*0.78*s)}});
+  const tip=mk(new THREE.ConeGeometry(0.12*s,0.25*s,8),'#f4f8fb','#3b2a7a',gr);tip.position.y=4.42*s};
  tree(-9,-3,1.3);tree(-12,-8,1);tree(9,-7,1.2);tree(-4,-10,1.4);
  box(1.8,0.08,0.5,-8,0.5,2.5,'#7a5a3c','#2a1d78');box(1.8,0.5,0.08,-8,0.8,2.25,'#7a5a3c','#2a1d78');box(0.1,0.5,0.4,-8.8,0.25,2.5,'#555','#2a1d78');box(0.1,0.5,0.4,-7.2,0.25,2.5,'#555','#2a1d78');
- box(2.1,1.7,4.6,7,1.25,12.5,'#f2f2f0','#2a1d78');box(2.12,0.25,4.62,7,1.3,12.5,'#c8371e','#2a1d78');box(1.9,0.6,0.05,7,1.75,10.18,'#3c4a58','#2a1d78');
- [[-1,-1.6],[1,-1.6],[-1,1.6],[1,1.6]].forEach(([dx,dz])=>{const w=mk(new THREE.CylinderGeometry(0.38,0.38,0.25,16),'#222','#1b1464');w.rotation.z=Math.PI/2;w.position.set(7+dx,0.38,12.5+dz)});
+ { // Firmenwagen (Front Richtung Haus)
+  const V=new THREE.Group();V.position.set(7,0,12.5);scene.add(V);const TV='#2a1d78';
+  const vb=(w,h,d,x,y,z,c)=>box(w,h,d,x,y,z,c,TV,V);
+  const vg=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c,true));m.position.set(x,y,z);V.add(m);return m};
+  vb(2.0,1.7,3.5,0,1.27,0.55,'#f4f4f2');vb(2.0,1.6,0.6,0,1.22,-1.5,'#f4f4f2');vb(2.0,0.62,0.62,0,0.76,-2.11,'#f4f4f2');
+  {const ws=vb(1.84,0.95,0.06,0,1.62,-1.86,'#26323f');ws.rotation.x=-0.42}
+  {const hd=vb(1.98,0.06,0.5,0,1.09,-2.15,'#eeeeec');hd.rotation.x=0.12}
+  [-1,1].forEach(sd=>{vb(0.03,0.55,0.62,sd*1.0,1.62,-1.42,'#26323f');
+   vb(0.025,0.28,4.95,sd*1.003,0.98,0.0,'#c8371e');vb(0.026,0.05,4.95,sd*1.004,0.8,0.0,'#d9a93a');
+   vb(0.03,1.45,0.03,sd*1.004,1.2,-0.95,'#9a9a9a');vb(0.03,1.45,0.03,sd*1.004,1.2,-0.1,'#9a9a9a');vb(0.05,0.05,0.18,sd*1.02,1.25,-0.3,'#555');
+   {const ma=vb(0.22,0.04,0.04,sd*1.1,1.62,-1.78,'#222');const mm=vb(0.05,0.26,0.16,sd*1.22,1.62,-1.78,'#222')}
+   vg(new THREE.BoxGeometry(0.4,0.15,0.04),'#fff3c4',sd*0.68,0.92,-2.43);
+   vg(new THREE.BoxGeometry(0.16,0.45,0.04),'#ff2a2a',sd*0.88,1.25,2.31);
+   [-1.55,1.45].forEach(z=>{vb(0.05,0.5,1.0,sd*0.98,0.45,z,'#2a2a2a');
+    const w=mk(new THREE.CylinderGeometry(0.38,0.38,0.26,20),'#1c1c1c',TV,V);w.rotation.z=Math.PI/2;w.position.set(sd*0.92,0.38,z);
+    const hc=mk(new THREE.CylinderGeometry(0.2,0.2,0.27,16),'#b9bcc0',TV,V);hc.rotation.z=Math.PI/2;hc.position.set(sd*0.92,0.38,z)});
+  });
+  vb(1.5,0.26,0.04,0,0.72,-2.43,'#2c2c2c');vb(2.06,0.2,0.18,0,0.36,-2.4,'#4a4a4a');vb(2.06,0.18,0.16,0,0.36,2.33,'#4a4a4a');
+  vb(0.02,1.5,0.02,0,1.2,2.31,'#8a8a8a');vb(0.06,0.06,0.12,0.15,1.2,2.34,'#555');
+  [-0.7,0.7].forEach(x=>vb(0.05,0.06,3.3,x,2.16,0.5,'#777'));[-0.6,0.5,1.6].forEach(z=>vb(1.45,0.04,0.05,0,2.2,z,'#777'));
+  vb(1.9,0.08,3.3,0,2.12,0.55,'#f4f8fb');
+  {const c=document.createElement('canvas');c.width=512;c.height=170;const x=c.getContext('2d');x.fillStyle='#f4f4f2';x.fillRect(0,0,512,170);
+   x.fillStyle='#c8371e';x.beginPath();x.moveTo(30,95);x.lineTo(85,45);x.lineTo(140,95);x.closePath();x.fill();x.fillRect(45,95,80,55);x.fillStyle='#f4f4f2';x.fillRect(73,112,24,38);
+   x.fillStyle='#1d2b3a';x.font='bold 42px Arial';x.fillText('Ingenieurbüro',158,82,340);x.font='30px Arial';x.fillStyle='#c8371e';x.fillText('Energieberatung',160,124,340);
+   const tx=new THREE.CanvasTexture(c);
+   [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.8),new THREE.MeshBasicMaterial({map:tx}));p.position.set(sd*1.006,1.55,0.85);p.rotation.y=sd*Math.PI/2;V.add(p);p.userData.mN=p.material;p.userData.mT=mat(TV,true);thermList.push(p)})}
+ }
  // Innenräume
  const P2=Math.PI/2;
  const room=o=>{const gr=new THREE.Group();gr.position.set(...o);scene.add(gr);return gr};
@@ -855,6 +983,10 @@ try{
   cyl(0.075,0.45,0,1.175,-1.2,'#b7b7b7',HZ);cyl(0.075,0.32,0,1.4,-1.34,'#b7b7b7',HZ,P2);
   cyl(0.022,h-0.95,-0.2,(0.95+h)/2,-1.3,'#c8371e',HZ);cyl(0.022,h-0.95,-0.1,(0.95+h)/2,-1.3,'#2a5fa8',HZ);
   cyl(0.18,0.45,0.95,1.3,-1.3,'#c8371e',HZ);gift(2,0.55,0,-1.25,0.8,HZ,'#1d7a4a');
+  {const gbg=new THREE.Group();gbg.position.set(0.18,0.952,-0.93);gbg.rotation.y=-0.6;HZ.add(gbg);
+   box(0.09,0.02,0.15,0,0.01,0,'#c9c7bd','#1b1464',gbg);box(0.06,0.004,0.05,0,0.021,-0.03,'#8bac0f','#1b1464',gbg);
+   box(0.018,0.006,0.018,-0.022,0.022,0.04,'#333','#1b1464',gbg);[0.015,0.03].forEach((x,i)=>{const b=mk(new THREE.CylinderGeometry(0.007,0.007,0.006,10),'#8a1a3a','#1b1464',gbg);b.position.set(x,0.022,0.035+i*-0.008)});
+   hit(gbg,0.3,0.15,0.3,0.05);egg(gbg,'gameboy')}
   box(0.3,0.25,0.18,-1.1,1.4,-1.4,'#e8c64a','#1b1464',HZ);cyl(0.02,1.25,-1.1,0.62,-1.42,'#e8c64a',HZ);
   pl(0.21,0.3,1.49,1.5,-0.5,0,-P2,'#fbfbf8',HZ);
   lamp(HZ,0,h-0.12,0.2,1.0);
@@ -876,6 +1008,7 @@ try{
   let o=hit.object;while(o&&!o.userData.egg)o=o.parent;if(!o)return;const id=o.userData.egg;
   if(id.startsWith('gift:')){const i=+id.slice(5);if(S.gifts.includes(i))return;S.gifts.push(i);save();o.visible=false;
    toast(`<b>Geschenk ${S.gifts.length} von ${GIFTS.length} gefunden! ★</b>${GIFTS[i].f}${S.gifts.length===GIFTS.length?'<br><br><b>Bescherung komplett: +3 Bonussterne!</b>':''}`);render()}
+  else if(id==='gameboy'){if(!S.gbFound){S.gbFound=true;save();render()}openGame('gb')}
   else toast(EGGS[id]())});
  let lastBlink=0,blinkOn=0,lastT=0;
  const loop=t=>{requestAnimationFrame(loop);
