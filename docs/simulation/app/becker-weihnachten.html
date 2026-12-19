@@ -162,7 +162,7 @@ a{color:var(--brick)}
 /* ================= Fachdaten (alle Sollwerte werden hier berechnet) ================= */
 const LAM={ip:0.70,zg:0.50,ap:0.87,est:1.40,hf:0.050,sb:2.30,kp:0.87,mw35:0.035,mw32:0.032};
 const RW=0.13+0.015/LAM.ip+0.30/LAM.zg+0.020/LAM.ap+0.04;            // Außenwand R_T Bestand
-const RK=0.17+0.04/LAM.est+0.02/LAM.hf+0.16/LAM.sb+0.01/LAM.kp+0.17;  // Kellerdecke R_T Bestand
+const RK=0.17+0.04/LAM.est+0.02/LAM.hf+0.16/LAM.sb+0.01/LAM.kp+0.04;  // Kellerdecke R_T Bestand
 const GAS=[[2022,25900],[2023,23600],[2024,24800]], WFL=118.0;
 const GASM=GAS.reduce((a,b)=>a+b[1],0)/GAS.length, KENN=GASM/WFL;
 const LH=2.115;
@@ -222,11 +222,11 @@ const T=[
   h:['Stelle U = 1 / R_T nach der Dämmdicke um. Der benötigte Gesamtwiderstand ergibt sich aus dem Grenzwert.','R_T,erf = 1 / U_max\nd_D = (R_T,erf − R_T,Bestand) × λ_D'],
   sol:()=>`R_T,erf = 1 / 0,20 = ${fmt(5)} m²K/W\nd_D = (${fmt(5)} − ${fmt(RW)}) × 0,035 = ${fmt((5-RW)*0.035)} m\nd_D = ${fmt((5-RW)*3.5)} cm\nNächste lieferbare Dicke: 16 cm`},
  {id:'A4',t:'U-Wert der Kellerdecke (Bestand)',q:'Berechne den U-Wert der Kellerdecke. Den Schichtaufbau findest du in der Baubeschreibung, die Betondicke in deinem Aufmaß. Denke daran, wie der Keller genutzt wird.',u:'W/(m²K)',v:1/RK,tol:0.02,
-  errs:[[1/(RK-0.34+0.17),'Der Keller ist unbeheizt und der Wärmestrom geht nach unten. Prüfe R_si und R_se in der Anlage.'],[1/(RK-0.4),'Du hast eine Schicht vergessen. Prüfe den Fußbodenaufbau in der Baubeschreibung.'],[RK,'Das ist R_T. Gesucht ist U.'],[1/(RK-0.34),'Hast du die Wärmeübergangswiderstände berücksichtigt?']],
-  h:['Gleiches Vorgehen wie bei der Wand, aber mit allen fünf Schichten. Die Übergangswiderstände sind für Decken gegen unbeheizten Keller andere als für Wände.','R_T = R_si + Σ (d_i / λ_i) + R_se\nDecke gegen unbeheizten Keller: R_si = 0,17 und R_se = 0,17 m²K/W'],
-  sol:()=>`R_si = 0,17 m²K/W\nR_Estrich = 0,04 / 1,40 = ${fmt(0.04/1.4)} m²K/W\nR_Holzfaser = 0,02 / 0,050 = ${fmt(0.4)} m²K/W\nR_Stahlbeton = 0,16 / 2,30 = ${fmt(0.16/2.3)} m²K/W\nR_Putz = 0,01 / 0,87 = ${fmt(0.01/0.87)} m²K/W\nR_se = 0,17 m²K/W\nR_T = ${fmt(RK)} m²K/W\nU = 1 / ${fmt(RK)} = ${fmt(1/RK)} W/(m²K)`},
+  errs:[[1/(RK-0.04),'Der Wärmestrom geht hier nach unten. Prüfe R_si in der Formelsammlung (Kellerdecke).'],[1/(RK+0.13),'Prüfe R_se: Laut Formelsammlung gilt für die Kellerdecke R_se = 0,04 m²K/W.'],[1/(RK-0.4),'Du hast eine Schicht vergessen. Prüfe den Fußbodenaufbau in der Baubeschreibung.'],[RK,'Das ist R_T. Gesucht ist U.'],[1/(RK-0.21),'Hast du die Wärmeübergangswiderstände berücksichtigt?']],
+  h:['Gleiches Vorgehen wie bei der Wand, aber mit allen fünf Schichten. Der Wärmeübergang innen ist bei einer Decke mit Wärmestrom nach unten ein anderer als bei einer Wand.','R_T = R_si + Σ (d_i / λ_i) + R_se\nKellerdecke (Wärmestrom abwärts): R_si = 0,17 und R_se = 0,04 m²K/W'],
+  sol:()=>`R_si = 0,17 m²K/W\nR_Estrich = 0,04 / 1,40 = ${fmt(0.04/1.4)} m²K/W\nR_Holzfaser = 0,02 / 0,050 = ${fmt(0.4)} m²K/W\nR_Stahlbeton = 0,16 / 2,30 = ${fmt(0.16/2.3)} m²K/W\nR_Putz = 0,01 / 0,87 = ${fmt(0.01/0.87)} m²K/W\nR_se = 0,04 m²K/W\nR_T = ${fmt(RK)} m²K/W\nU = 1 / ${fmt(RK)} = ${fmt(1/RK)} W/(m²K)`},
  {id:'A5',bonus:1,t:'Kellerdecke mit 10 cm Dämmung',q:'Der Handwerker schlägt vor, 10 cm Dämmplatten WLS 035 unter die Kellerdecke zu kleben. Berechne den U-Wert und prüfe die Anforderungen.',u:'W/(m²K)',v:1/(RK+0.1/0.035),tol:0.02,
-  errs:[[RK+0.1/0.035,'Das ist R_T. Gesucht ist U.'],[1/(RK-0.17+0.1/0.035),'Prüfe R_si und R_se für die Kellerdecke.']],
+  errs:[[RK+0.1/0.035,'Das ist R_T. Gesucht ist U.'],[1/(RK+0.13+0.1/0.035),'Prüfe R_se: Laut Formelsammlung gilt für die Kellerdecke R_se = 0,04 m²K/W.']],
   ex:[{k:'g',q:'Anforderung des GModG bei Änderung im Bestand erfüllt?',o:['ja','nein'],v:'ja'},{k:'b',q:'Technische Mindestanforderung der BEG EM erfüllt?',o:['ja','nein'],v:'nein'}],
   h:['Wie bei A2: Widerstand der Dämmschicht zum Bestand addieren.','R_T,neu = R_T,Bestand + d_D / λ_D'],
   sol:()=>`R_Dämmung = 0,10 / 0,035 = ${fmt(0.1/0.035)} m²K/W\nR_T,neu = ${fmt(RK)} + ${fmt(0.1/0.035)} = ${fmt(RK+0.1/0.035)} m²K/W\nU = ${fmt(1/(RK+0.1/0.035))} W/(m²K)\nGModG: U ≤ 0,30 erfüllt\nBEG EM: U ≤ 0,25 nicht erfüllt`},
@@ -249,8 +249,8 @@ const TALK=[
   {t:'Gesetzlich reicht das, U liegt dann bei etwa 0,21. Für die BEG-Förderung braucht ihr aber höchstens 0,20, also 16 cm WLS 035 oder einen besseren Dämmstoff.',ok:1,re:'Gut, dass wir gefragt haben. Die 2 cm mehr holen wir über die Förderung locker wieder rein.',fb:'Richtig: Du unterscheidest GModG-Anforderung und Förderbedingung und nennst eine konkrete Lösung.'},
   {t:'Bei Ziegelwänden bringt Dämmung wenig, die speichern ja Wärme.',ok:0,re:'Ach so? Dann lassen wir die Fassade, wie sie ist.',fb:'Wärmespeicherung ersetzt keine Dämmung: Die Wand hat U ≈ 1,23 W/(m²K) und ist eine der größten Verlustflächen.'}]},
  {who:'Anke',q:'Und im Keller? Der Handwerker meinte, 10 cm unter die Decke kleben reicht.',o:[
-  {t:'Ja, 10 cm reichen auch für die Förderung.',ok:0,re:'Dann nehmen wir die 10 cm.',fb:'Mit 10 cm WLS 035 liegt U bei etwa 0,27, die BEG fordert höchstens 0,25.'},
-  {t:'Gesetzlich ja, für die Förderung nicht. Mit 12 cm WLS 035 kommt ihr auf etwa 0,23 und habt dann noch rund 2,00 m lichte Höhe.',ok:1,re:'2 Meter reichen uns für Lager und Waschkeller locker.',fb:'Richtig: Du hast die Förderung und die Raumhöhe aus dem Aufmaß zusammen bewertet. (12 cm: U = 1 / (R_T + 0,12 / 0,035) ≈ 0,234 W/(m²K))'},
+  {t:'Ja, 10 cm reichen auch für die Förderung.',ok:0,re:'Dann nehmen wir die 10 cm.',fb:'Mit 10 cm WLS 035 liegt U bei etwa 0,28, die BEG fordert höchstens 0,25.'},
+  {t:'Gesetzlich ja (U ≈ 0,28), für die Förderung nicht. Mit 12 cm WLS 035 kommt ihr auf etwa 0,24 und habt dann noch rund 2,00 m lichte Höhe.',ok:1,re:'2 Meter reichen uns für Lager und Waschkeller locker.',fb:'Richtig: Du hast die Förderung und die Raumhöhe aus dem Aufmaß zusammen bewertet. (12 cm: U = 1 / (R_T + 0,12 / 0,035) ≈ 0,241 W/(m²K))'},
   {t:'Die Kellerdecke lohnt sich nicht, der Keller ist ja sowieso kalt.',ok:0,re:'Dann sparen wir uns den Keller.',fb:'Gerade weil der Keller kalt ist, fließt viel Wärme durch die Decke nach unten. Die Kellerdeckendämmung ist meist eine günstige, wirksame Maßnahme.'}]},
  {who:'Jürgen',q:'Der Kessel ist über 30 Jahre alt. Müssen wir den jetzt sofort rausreißen?',o:[
   {t:'Ja, Kessel über 30 Jahre dürfen nicht mehr betrieben werden.',ok:0,re:'Oh je, dann brauchen wir sofort einen neuen.',fb:'Das war die alte Regel aus § 72 GEG. Mit dem GModG ist die Austauschpflicht seit dem 29.07.2026 entfallen. Und laut Typenschild ist es ein Niedertemperaturkessel, der war auch nach altem Recht ausgenommen.'},
@@ -528,7 +528,7 @@ function vDocs(){
  <table><thead><tr><th>Bauteil</th><th class="n">R_si</th><th class="n">R_se</th></tr></thead><tbody>
  <tr><td>Außenwand (Wärmestrom horizontal)</td><td class="n">0,13</td><td class="n">0,04</td></tr>
  <tr><td>Dach (Wärmestrom aufwärts)</td><td class="n">0,10</td><td class="n">0,04</td></tr>
- <tr><td>Decke gegen unbeheizten Keller (Wärmestrom abwärts)</td><td class="n">0,17</td><td class="n">0,17</td></tr></tbody></table>
+ <tr><td>Kellerdecke (Wärmestrom abwärts)</td><td class="n">0,17</td><td class="n">0,04</td></tr></tbody></table>
  <p class="muted">Alle Werte in m²K/W.</p>
  <h3>Anlage 3: Anforderungswerte U_max in W/(m²K)</h3>
  <table><thead><tr><th>Bauteil</th><th class="n">GModG, Änderung im Bestand</th><th class="n">BEG EM</th></tr></thead><tbody>
