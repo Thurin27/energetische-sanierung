@@ -157,6 +157,7 @@ a{color:var(--brick)}
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="betriebshof/js/pdf.js"></script>
 <script>
 {
 /* ================= Fachdaten (alle Sollwerte werden hier berechnet) ================= */
@@ -625,19 +626,27 @@ panel.addEventListener('click',e=>{
   case 'copy':{const t=document.getElementById('protokoll').innerText;navigator.clipboard.writeText(t).then(()=>{document.getElementById('pmsg').innerHTML='<div class="fb ok">Protokoll kopiert.</div>'}).catch(()=>{document.getElementById('pmsg').innerHTML='<div class="fb no">Kopieren nicht möglich. Markiere den Text und kopiere ihn von Hand.</div>'});break}
  }
 });
-function loadScript(src){return new Promise((ok,no)=>{if(window.html2pdf)return ok();const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
-async function makePdf(){
+/* Das Protokoll wird aus der Seite gelesen und ohne fremde Bibliothek als PDF geschrieben (betriebshof/js/pdf.js) */
+function protBloecke(){
+ const B=[{h1:'Vor-Ort-Termin Familie Becker'}],t=e=>e.innerText.replace(/\s*\n\s*/g,'\n').trim();
+ const geh=w=>{for(const e of w.children){if(e.classList.contains('noprint'))continue;const n=e.tagName;
+  if(n==='TABLE'){const z=[...e.querySelectorAll('tbody tr')].map(r=>[...r.cells].map(t)),k=[...e.querySelectorAll('thead th')].map(t),c=z[0]?z[0].length:0;if(!c)continue;
+   B.push({tab:{b:c===4?[0.52,0.22,0.14,0.12]:[0.45,0.55],r:c===4?[1,2,3]:[],kopf:k.length?k:null,z}})}
+  else if(n==='DIV'&&e.children.length)geh(e);else if(n==='H2'||n==='H3')B.push({h2:t(e)});else if(t(e))B.push({p:t(e)})}};
+ geh(document.getElementById('protokoll'));return B}
+let pdfUrl=null;
+function makePdf(){
  const msg=document.getElementById('pmsg');
  if(!S.name.trim()){msg.innerHTML='<div class="fb no">Bitte trag zuerst deinen Namen ein.</div>';document.getElementById('pname').focus();return}
- msg.innerHTML='<p class="muted">PDF wird erstellt …</p>';
- const root=document.documentElement,old=root.getAttribute('data-theme');
- try{await loadScript('https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js');
-  root.setAttribute('data-theme','light');
-  const fn='Protokoll_Becker_'+S.name.trim().replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g,'_')+'.pdf';
-  await html2pdf().set({margin:[12,12,14,12],filename:fn,image:{type:'jpeg',quality:0.95},html2canvas:{scale:2,backgroundColor:'#ffffff',ignoreElements:el=>el.classList&&el.classList.contains('noprint')},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['tr','.cert','h3']}}).from(document.getElementById('protokoll')).save();
-  msg.innerHTML=`<div class="fb ok">PDF „${esc(fn)}“ erstellt. Leg es jetzt in den IServ-Klassenordner. Falls kein Download kam: Simulation über die Kursseite im Vollbild öffnen und nochmal versuchen.</div>`}
- catch(e){msg.innerHTML='<div class="fb no">Das PDF konnte hier nicht erstellt werden. Öffne die Simulation über die Kursseite im Vollbild und versuche es erneut.</div>'}
- finally{if(old==null)root.removeAttribute('data-theme');else root.setAttribute('data-theme',old)}
+ try{
+  const fn='Protokoll_Becker_'+S.name.trim().normalize('NFC').replace(/[^\p{L}\p{N}_-]+/gu,'_')+'.pdf';
+  const blob=PDFB.mache(protBloecke(),'Vor-Ort-Termin Familie Becker, '+S.name.trim().slice(0,70));
+  if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=pdfUrl;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+  let datei=null;try{const f=new File([blob],fn,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]}))datei=f}catch(e){}
+  msg.innerHTML=`<div class="fb ok">PDF „${esc(fn)}“ ist fertig, der Download startet von selbst. Leg es in den IServ-Klassenordner.</div><p>Nichts passiert? Dann: <a href="${pdfUrl}" download="${esc(fn)}">noch einmal speichern</a> oder <a href="${pdfUrl}" target="_blank" rel="noopener">im neuen Tab öffnen</a>.</p>${datei?'<button type="button" id="pteil">Teilen oder in Dateien sichern</button>':''}`;
+  if(datei)document.getElementById('pteil').onclick=()=>navigator.share({files:[datei],title:fn}).catch(()=>{});
+ }catch(e){msg.innerHTML='<div class="fb no">Das PDF konnte nicht erstellt werden. Nutze „Als Text kopieren“ und füge das Protokoll in ein Dokument ein.</div>'}
 }
 function checkTask(id){
  const t=T.find(x=>x.id===id);const s=S.tasks[id]=S.tasks[id]||{};
