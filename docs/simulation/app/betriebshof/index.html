@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betriebshof im Umbau</title>
+<meta name="claude:search" content="3D-Planspiel für den Unterricht: Auf dem frei begehbaren Gelände eines fiktiven Umweltbetriebs nehmen Lernende Daten auf, planen energetische Sanierung, Photovoltaik, Speicher und E-Fahrzeuge, lassen ihr Konzept genehmigen, bauen es um und werten den Betrieb aus. Mit Budget, Kriterien und PDF-Bericht.">
+<style>
+@font-face{font-family:Barlow;font-weight:400;src:url(vendor/barlow-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:600;src:url(vendor/barlow-latin-600-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;font-weight:700;src:url(vendor/barlow-latin-700-normal.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1f21);--soft:light-dark(#eef1f0,#272d30);--ink:light-dark(#1b1f21,#eef1f0);--mute:light-dark(#566066,#a5b0b5);--line:light-dark(#cfd6d5,#3b4448);--or:#f26a1b;--ort:light-dark(#b34608,#ff9a5c);--ok:light-dark(#1f7a5a,#4fcf9f);--okb:light-dark(#e2f3ec,#17382d);--no:light-dark(#b3262e,#ff8f8f);--nob:light-dark(#fbe7e5,#43201f);--bl:light-dark(#1c62b3,#7ab6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#23282b;color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",Arial,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 470px;height:100dvh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:16px;background:#23282b;color:#fff;padding:8px 14px}
+h1{font-size:21px;line-height:1.05;margin:0;font-weight:700;white-space:nowrap}
+#phasen{display:flex;gap:3px;flex:1;justify-content:center;list-style:none;margin:0;padding:0}
+#phasen button{background:none;border:0;color:#aab4b8;padding:6px 11px;min-height:40px;font-weight:600;border-radius:6px;white-space:nowrap}
+#phasen button.fertig{color:#fff}#phasen button.on{background:var(--or);color:#1b1f21}#phasen button:disabled{opacity:.5}
+#phkurz{display:none;font-weight:600}
+button{font:inherit;cursor:pointer;color:inherit}
+header .mnu{background:none;border:1px solid #59646a;border-radius:6px;padding:6px 12px;min-height:40px;color:#fff}
+#sicht{position:relative;overflow:hidden;background:#bcd9e8;outline:none}
+#sicht canvas#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+#karte{width:150px;height:112px;border:2px solid #fff;border-radius:6px;background:#7f9f5b;display:block}
+.hb{background:#23282be8;color:#fff;border:0;border-radius:6px;padding:8px 13px;min-height:44px;font-weight:600}
+.hb:hover{background:#3a4246}
+#nah{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:var(--or);color:#1b1f21;border:0;border-radius:8px;padding:12px 20px;font-weight:700;font-size:17px;display:none;max-width:90%;z-index:2}
+#nah kbd{font:inherit;border:1.5px solid #1b1f21;border-radius:4px;padding:0 6px;margin-left:8px;font-size:14px}
+#tipp{position:absolute;right:12px;top:12px;max-width:290px;background:#fffffff0;color:#1b1f21;border-radius:8px;padding:10px 14px;font-size:15px}#tipp b{display:block}
+#joy{position:absolute;left:22px;bottom:22px;width:116px;height:116px;border-radius:50%;background:#23282b66;border:2px solid #ffffffb0;display:none;touch-action:none}
+#knopf{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#fff}
+@media(pointer:coarse){#joy{display:block}#nah kbd{display:none}#nah{bottom:34px;left:auto;right:14px;transform:none;max-width:56%}}
+.orbit #joy,.orbit #nah,[hidden]{display:none!important}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#1b1f21;color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:86%;text-align:center;z-index:3}#toast.an{opacity:1}
+#tablet{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+#griff{display:none}
+#inhalt{flex:1;overflow-y:auto;padding:18px 20px 30px;overscroll-behavior:contain}
+#fuss{border-top:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;background:var(--bg)}#fuss span{flex:1;font-size:14.5px;line-height:1.3;color:var(--mute)}
+h2{font-size:25px;line-height:1.1;margin:0 0 8px;text-wrap:balance}h3{font-size:18px;line-height:1.2;margin:24px 0 8px}h2+p{margin-top:0}
+p{margin:0 0 11px}.muted{color:var(--mute);font-size:14.5px}a{color:var(--bl)}
+.b{background:var(--bg);border:1.5px solid var(--line);border-radius:7px;padding:9px 15px;min-height:44px;font-weight:600}.b:hover{border-color:var(--ink)}
+.b.p{background:var(--or);border-color:var(--or);color:#1b1f21;font-weight:700}.b:disabled{opacity:.45;cursor:not-allowed}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:92px;resize:vertical;display:block}
+input[type=range]{padding:0;border:0;min-height:36px;accent-color:var(--or);background:none}
+.ein{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:6px 0 4px}.ein input{width:100%}.ein .eh{min-width:4.2em;color:var(--mute);font-size:15px}
+.fb{border-radius:7px;padding:9px 13px;margin:8px 0;font-size:15.5px}.fb.ok{background:var(--okb);color:var(--ok)}.fb.no{background:var(--nob);color:var(--no)}.fb.in{background:var(--soft)}
+.fb b{color:inherit}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 12px}th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink);padding:5px 8px 5px 0;vertical-align:bottom}td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}td.z,th.z{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.schildchen{background:#d9dfe0;color:#1b1f21;border:2px solid #8b9599;border-radius:4px;padding:10px 14px;margin:0 0 12px;line-height:1.6}
+.liste{list-style:none;margin:0;padding:0}.liste button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;min-height:52px}.liste button:hover{background:var(--soft)}
+.liste i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--or);color:#1b1f21;font-weight:700}.liste i.ok{background:#1f7a5a;color:#fff}.liste small{display:block;color:var(--mute);font-size:14px;line-height:1.25}.liste b{line-height:1.25;display:block;font-weight:600}
+.wahl{display:grid;gap:6px;margin:6px 0 12px}.wahl button{text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:7px;padding:9px 13px;min-height:44px;line-height:1.3}.wahl button:hover{border-color:var(--mute)}.wahl button[aria-pressed=true]{border-color:var(--or);background:light-dark(#fff1e8,#3d2a1f);box-shadow:inset 0 0 0 1px var(--or)}.wahl small{display:block;color:var(--mute);font-size:14px}.wahl .preis{float:right;margin-left:10px;color:var(--mute);font-size:14.5px;white-space:nowrap}
+.wahl button.r{border-color:var(--ok);background:var(--okb)}.wahl button.f{border-color:var(--no);background:var(--nob)}
+details.gr{border-top:2px solid var(--ink)}details.gr>summary{font-size:19px;font-weight:700;padding:12px 0;cursor:pointer;display:flex;justify-content:space-between;gap:10px;list-style:none}details.gr>summary::-webkit-details-marker{display:none}details.gr>summary span{font-weight:400;font-size:16px;color:var(--mute);font-variant-numeric:tabular-nums}
+.reg{margin:4px 0 12px}.reg label{display:flex;justify-content:space-between;gap:10px;font-weight:600}.reg output{font-variant-numeric:tabular-nums;white-space:nowrap}.reg small{color:var(--mute);font-size:14px}
+.ampel{position:sticky;top:-18px;margin:0 -20px 14px;padding:10px 20px;background:var(--bg);border-bottom:1px solid var(--line);z-index:4}
+.ampel .geld{display:flex;justify-content:space-between;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}.balken{height:12px;background:var(--soft);border-radius:3px;overflow:hidden;margin:4px 0 9px}.balken i{display:block;height:100%;background:#1f7a5a}.balken i.zu{background:#c9303a}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips span{font-size:13.5px;line-height:1.2;padding:4px 8px;border-radius:5px;background:var(--nob);color:var(--no);font-weight:600}.chips span.ok{background:var(--okb);color:var(--ok)}
+.brief{background:#fff;color:#1b1f21;border:1px solid #cfd6d5;padding:20px;margin:12px 0;border-radius:2px;box-shadow:0 3px 14px #0002}.brief ul{padding-left:20px;margin:6px 0 10px}.brief li{margin-bottom:7px}.stempel{display:inline-block;border:3px solid #1f7a5a;color:#1f7a5a;font-weight:700;font-size:21px;padding:4px 14px;border-radius:5px;transform:rotate(-4deg);margin:6px 0}.stempel.n{border-color:#b3262e;color:#b3262e}
+.ev{border:2px solid var(--or);border-radius:8px;padding:14px 16px;margin:12px 0}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:4px 0 10px}.leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#diag{width:100%;height:210px;display:block}
+.profil{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3em;gap:7px 10px;align-items:center;margin:10px 0}.profil .balken{margin:0;height:16px}.profil b{text-align:right;font-variant-numeric:tabular-nums}
+.nwt input{min-height:40px;padding:5px;text-align:center;width:3.9em}
+#lade{position:fixed;inset:0;background:#23282b;color:#fff;display:grid;place-items:center;text-align:center;z-index:20;padding:20px}
+dialog{border:0;border-radius:10px;padding:22px;max-width:520px;width:calc(100% - 24px);background:var(--bg);color:var(--ink);max-height:90dvh;overflow:auto}dialog::backdrop{background:#0009}
+@media(max-width:1180px){#phasen button{padding:6px 7px;font-size:14.5px}body{grid-template-columns:minmax(0,1fr) 410px}}
+@media(max-width:900px){body{grid-template-columns:minmax(0,1fr) min(400px,50%)}header{gap:10px;padding:6px 10px;height:52px}h1{display:none}#phasen{display:none}#phkurz{display:block;flex:1}#karte{width:104px;height:78px}#tipp{display:none}#hud .hb{padding:6px 11px}#joy{left:14px;bottom:14px;width:104px;height:104px}#knopf{left:28px;top:28px}}
+@media(max-width:900px) and (orientation:portrait){body{display:block;position:fixed;inset:0}#tipp{display:block}#tipp[hidden]{display:none}#sicht{position:absolute;inset:52px 0 0 0}#sicht.halb{bottom:calc(54dvh - 16px)}#sicht.halb #joy,#sicht.halb #nah{display:none!important}
+ #tablet{position:absolute;left:0;right:0;bottom:0;top:52px;transition:top .25s;border-radius:14px 14px 0 0;z-index:5}#tablet.halb{top:46dvh}#tablet.zu{top:calc(100dvh - 60px)}
+ #griff{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 16px;border-bottom:1px solid var(--line);min-height:60px}#griff b{flex:1;font-size:17px}#griff .b{padding:7px 12px}
+ #karte{width:104px;height:78px}#tipp{max-width:200px;font-size:14px;padding:8px 11px}#joy{left:22px;bottom:84px;width:116px;height:116px}#knopf{left:34px;top:34px}#nah{bottom:92px!important}#hud .hb{padding:6px 11px}#inhalt{padding:16px 16px 24px}.ampel{margin:0 -16px 12px;padding:9px 16px;top:-16px}#fuss{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Betriebshof im Umbau</h1><ol id="phasen"></ol><span id="phkurz"></span><button class="mnu" data-a="menu">Spielstand</button></header>
+<div id="sicht" class="gehen"><canvas id="c" aria-label="3D-Ansicht des Betriebsgeländes"></canvas>
+ <div id="hud"><canvas id="karte" width="300" height="224" aria-label="Lageplan"></canvas><button class="hb" data-a="orbit" id="orb">Übersicht</button><button class="hb" data-a="leiter" id="leiter" hidden>Leiter hinunter</button></div>
+ <div id="tipp"></div><div id="joy"><div id="knopf"></div></div><button id="nah" data-a="nah"></button><div id="toast" role="status"></div></div>
+<aside id="tablet" class="halb"><div id="griff"><b id="gt"></b><button class="b" data-a="blatt" data-v="ab" aria-label="Unterlagen kleiner">Gelände</button><button class="b p" data-a="blatt" data-v="auf" aria-label="Unterlagen größer">Unterlagen</button></div><div id="inhalt"></div><div id="fuss"></div></aside>
+<dialog id="dlg"></dialog>
+<div id="lade"><p>Das Betriebsgelände wird aufgebaut …</p></div>
+<script src="vendor/three.min.js"></script>
+<script src="js/modell.js"></script>
+<script src="js/inhalt.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/szene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
